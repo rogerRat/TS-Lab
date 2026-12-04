@@ -1,0 +1,2 @@
+# TIME benchmark environment composition.
+-r third_parties/bench/time-requirements.txt

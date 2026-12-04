@@ -1,0 +1,4 @@
+# Main RAGE environment composition.
+-r project/main.txt
+-r third_parties/model/chronos-requirements.txt
+-r third_parties/bench/fev-requirements.txt

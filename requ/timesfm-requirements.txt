@@ -1,0 +1,3 @@
+# TimesFM environment composition.
+-r project/model-profile.txt
+-r third_parties/model/timesfm-requirements.txt
