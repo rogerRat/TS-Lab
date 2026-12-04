@@ -18,3 +18,14 @@ HF_HUB_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 python -u scripts/exp/lead-v0-gradien
 ```
 
 正式运行使用相同入口的 `--mode formal`，将结果写入 `outputs/lead/formal/`。使用 tmux 执行。中断后同参数重启，已完成训练、评测和梯度块复用，未完成的训练臂从公开权重重新执行，未完成的评分阶段重算。热身、源梯度和两种参考各自有明确列出的输入。
+
+### linear 候选批次
+
+与 RR 使用同一数据划分、热身、梯度种子、每臂优化预算及评测。只替换 hist 和 oracle 的源窗口筛选规则。启动命令见 [LEAD 协议](../../lead/lead.md#候选机制-linear)。
+
+| 批次 | 任务 | 种子 | 状态 |
+| --- | --- | --- | --- |
+| smoke-linear | Finland | 0 | 完成 |
+| formal-linear-seed-0 | Finland、Darwin | 0 | 待确认 |
+| formal-linear-seed-1 | Finland、Darwin | 1 | 待确认 |
+| formal-linear-seed-2 | Finland、Darwin | 2 | 待确认 |

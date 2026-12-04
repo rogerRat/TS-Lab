@@ -1,4 +1,4 @@
-"""Window-wise gradient sketches and deterministic average-cosine ranking."""
+"""Window-wise gradient sketches and deterministic cosine ranking."""
 import numpy as np
 
 
@@ -41,3 +41,19 @@ def round_robin(rankings, source_count, count):
         chosen[step] = candidate
         cursors[reference] = cursor + 1
     return chosen
+
+
+def linear_top_rows(source_chunks, unit_references, count):
+    """Rank once by the mean of the reference-wise cosine scores."""
+    centroid = unit_references.mean(axis=0, dtype=np.float32)
+    chunks = []
+    for sketches in source_chunks:
+        directions, valid = unit_rows(sketches)
+        scores = directions @ centroid
+        scores[~valid] = -np.inf
+        chunks.append(scores)
+    scores = np.concatenate(chunks)
+    valid_count = int(np.isfinite(scores).sum())
+    if valid_count < count:
+        raise ValueError("Insufficient valid source gradients for linear selection")
+    return ranked_prefix(scores, count), valid_count

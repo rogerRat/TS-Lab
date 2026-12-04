@@ -64,3 +64,28 @@ def test_all_three_paired_mase_comparisons():
     result = summarize(cells)["task"]
     assert {key: value["mean"] for key, value in result.items()} == {
         "hist-rand": -0.25, "oracle-hist": -0.25, "oracle-rand": -0.5}
+
+
+def test_linear_matches_explicit_mean_cosine_across_shards():
+    from scoring import linear_top_rows, unit_rows
+
+    source = np.array([[1, 0], [0, 1], [4, 4], [0, 0], [-1, -1]], dtype=np.float32)
+    references, _ = unit_rows(np.array([[3, 0], [0, 7]], dtype=np.float32))
+    directions, valid = unit_rows(source)
+    scores = (directions @ references.T).mean(axis=1)
+    scores[~valid] = -np.inf
+    result, eligible = linear_top_rows([source[:2], source[2:]], references, 2)
+    np.testing.assert_array_equal(result, np.argsort(-scores, kind="stable")[:2])
+    np.testing.assert_array_equal(result, [2, 0])
+    assert eligible == 4
+
+
+def test_linear_keeps_stable_ids_when_reference_directions_cancel():
+    from scoring import linear_top_rows
+
+    source = np.array([[0, 0], [1, 0], [0, 1]], dtype=np.float32)
+    references = np.array([[1, 0], [-1, 0]], dtype=np.float32)
+    result, _ = linear_top_rows([source], references, 1)
+    np.testing.assert_array_equal(result, [1])
+    with pytest.raises(ValueError, match="valid source"):
+        linear_top_rows([source], references, 3)

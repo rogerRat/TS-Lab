@@ -1,6 +1,7 @@
 """Run the LEAD v0 TIME gradient-alignment experiment on one CUDA device."""
 import argparse
 from contextlib import contextmanager
+import fcntl
 from dataclasses import replace
 import json
 from importlib.metadata import version
@@ -26,7 +27,7 @@ from rage.experiments.resampling import FixedSubsetWindows
 from rage.experiments.train_eval import TrainingRecipe, fine_tune
 
 from data import read_source, read_time
-from scoring import ranked_prefix, round_robin, unit_rows
+from scoring import linear_top_rows, ranked_prefix, round_robin, unit_rows
 
 
 ARMS = ("rand", "full", "hist", "oracle", "reft", "tstt")
@@ -256,7 +257,7 @@ def source_directions(source, directory, config):
     return vectors, valid
 
 
-def select(pool, source, source_vectors, source_valid, probe, destination, config, logger):
+def select(pool, source, rr_source, source_dir, probe, destination, config, logger, selector):
     if (destination / ".complete").is_file():
         return np.load(destination / "selected.npy")
     if destination.exists():
@@ -273,9 +274,33 @@ def select(pool, source, source_vectors, source_valid, probe, destination, confi
     references = np.concatenate(blocks)
     reference_ids = np.concatenate(reference_ids)
     count = len(source) * config["selection_percent"] // 100
-    if not len(references) or not count or int(source_valid.sum()) < count:
-        raise ValueError("Insufficient valid gradients for round-robin selection")
+    if not len(references) or not count:
+        raise ValueError("Insufficient valid gradients or selection budget")
+    if selector == "linear":
+        chosen, valid_count = linear_top_rows(
+            iter_source_sketches(source, source_dir, config), references, count)
+    else:
+        source_vectors, source_valid = rr_source
+        valid_count = int(source_valid.sum())
+        if valid_count < count:
+            raise ValueError("Insufficient valid source gradients for round-robin selection")
+        chosen = select_rr(references, source_vectors, source_valid, count, pending, logger)
+    np.save(pending / "selected.npy", chosen)
+    np.save(pending / "source_window_ids.npy", source.ids[chosen])
+    np.save(pending / "reference_window_ids.npy", reference_ids)
+    write_json(pending / "selection.json", {
+        "rule": ("mean-cosine-top-k" if selector == "linear"
+                 else "round-robin-cosine-without-replacement"),
+        "selected": count,
+        "reference_windows": len(pool), "nonzero_reference_windows": len(references),
+        "nonzero_source_windows": valid_count,
+    })
+    complete(pending)
+    pending.rename(destination)
+    return chosen
 
+
+def select_rr(references, source_vectors, source_valid, count, pending, logger):
     # The first K entries are sufficient: fewer than K windows can already
     # have been taken at any turn.
     device = source_vectors.device
@@ -288,18 +313,8 @@ def select(pool, source, source_vectors, source_valid, probe, destination, confi
             for offset, row in enumerate(scores):
                 rankings[start + offset] = ranked_prefix(row, count)
             logger.info("stage=rank reference_rows=%d/%d", start + len(block), len(references))
-        chosen = round_robin(rankings, len(source), count)
+        chosen = round_robin(rankings, len(source_valid), count)
         del rankings
-    np.save(pending / "selected.npy", chosen)
-    np.save(pending / "source_window_ids.npy", source.ids[chosen])
-    np.save(pending / "reference_window_ids.npy", reference_ids)
-    write_json(pending / "selection.json", {
-        "rule": "round-robin-cosine-without-replacement", "selected": count,
-        "reference_windows": len(pool), "nonzero_reference_windows": len(references),
-        "nonzero_source_windows": int(source_valid.sum()),
-    })
-    complete(pending)
-    pending.rename(destination)
     return chosen
 
 
@@ -360,29 +375,29 @@ def throughput(config, output, checkpoint, logger):
                 result["windows_per_second"], format_duration(result["source_gradient_eta_seconds"]))
 
 
-def run(config, mode, output, logger):
+def run(config, mode, output, shared, logger, selector):
     with stage(logger, "prepare"):
         source, datasets = prepare(config, mode, output)
     seeds = [0] if mode == "smoke" else config["training_seeds"]
     warmup_steps = 2 if mode == "smoke" else config["warmup_steps"]
     training_steps = 2 if mode == "smoke" else config["training_steps"]
     with stage(logger, "warmup"):
-        checkpoint = train(source, output / "warmup", config, warmup_steps, config["warmup_seed"], logger)
+        checkpoint = train(source, shared / "warmup", config, warmup_steps, config["warmup_seed"], logger)
     probe = make_probe(config, checkpoint)
-    source_dir = output / "source_sketches"
+    source_dir = shared / "source_sketches"
     with stage(logger, "source-gradients"):
         source_sketches(source, probe, source_dir, config, logger)
-    vectors, valid = source_directions(source, source_dir, config)
+    rr_source = source_directions(source, source_dir, config) if selector == "rr" else None
     selections = {}
     for task, (history, test, _, _) in datasets.items():
         task_dir = output / task
         task_dir.mkdir(parents=True, exist_ok=True)
         for arm, reference in (("hist", history), ("oracle", test)):
             with stage(logger, task + "/" + arm + "/selection"):
-                selected = select(reference, source, vectors, valid, probe,
-                                  task_dir / (arm + "-selection"), config, logger)
+                selected = select(reference, source, rr_source, source_dir, probe,
+                                  task_dir / (arm + "-selection"), config, logger, selector)
                 selections[task, arm] = source.subset(selected)
-    del vectors, probe
+    del rr_source, probe
     torch.cuda.empty_cache()
 
     cells = {task: {} for task in datasets}
@@ -409,8 +424,9 @@ def run(config, mode, output, logger):
                                    training=json.loads((destination / "training.json").read_text()))
                     write_json(metrics_path, metrics)
                 cells[task][seed][arm] = json.loads(metrics_path.read_text())
-    write_json(output / "results.json", {"cells": cells, "mase_differences": summarize(cells)})
-    if mode == "smoke":
+    write_json(output / "results.json", {"selector": selector, "cells": cells,
+                                         "mase_differences": summarize(cells)})
+    if mode == "smoke" and selector == "rr":
         with stage(logger, "gradient-throughput"):
             throughput(config, output, output / "warmup" / "checkpoint", logger)
     complete(output)
@@ -420,18 +436,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/lead/v0.yaml")
     parser.add_argument("--mode", choices=("smoke", "formal"), required=True)
+    parser.add_argument("--selector", choices=("rr", "linear"), default="rr")
     args = parser.parse_args()
     config = yaml.safe_load(config_file(args.config).read_text(encoding="ascii"))
-    output = output_path("lead", Path("outputs/lead") / args.mode)
-    output.mkdir(parents=True, exist_ok=True)
-    logger = configure_logger("lead", "lead", args.mode, "LEAD")
-    torch.backends.cuda.matmul.allow_tf32 = False
-    torch.set_float32_matmul_precision("highest")
-    replace_or_check_json(output / "run.json", {"config": config, "mode": args.mode, "selection": "rr-v1"})
-    logger.info("stage=config mode=%s output=%s config=%s", args.mode, output, config)
-    with stage(logger, args.mode):
-        run(config, args.mode, output, logger)
-    logger.info("stage=complete output=%s", output)
+    shared = output_path("lead", Path("outputs/lead") / args.mode)
+    shared.mkdir(parents=True, exist_ok=True)
+    with (shared / ".run.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("Another LEAD selector is running for this mode") from exc
+        replace_or_check_json(shared / "run.json", {"config": config, "mode": args.mode, "selection": "rr-v1"})
+        output = shared if args.selector == "rr" else shared.with_name(shared.name + "-linear")
+        output.mkdir(parents=True, exist_ok=True)
+        logger = configure_logger("lead", "lead", output.name, "LEAD")
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.set_float32_matmul_precision("highest")
+        if args.selector == "linear":
+            replace_or_check_json(output / "run.json", {
+                "config": config, "mode": args.mode, "selection": "linear-v1", "shared": str(shared),
+            })
+        logger.info("stage=config mode=%s output=%s config=%s", args.mode, output, config)
+        with stage(logger, args.mode):
+            run(config, args.mode, output, shared, logger, args.selector)
+        logger.info("stage=complete output=%s", output)
 
 
 if __name__ == "__main__":

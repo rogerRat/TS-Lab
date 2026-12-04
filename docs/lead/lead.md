@@ -29,3 +29,15 @@
 从 dev 的 14dc1dc 创建 lead，在独立 Conda lead 环境复用 Chronos-2 代码。实验入口和配置分别在 `scripts/exp/lead-v0-gradient-alignment/` 与 `configs/lead/`。数据、日志、输出走项目标准路径和 AutoDL 数据盘。源 sketch 分块生成和恢复，块记录窗口顺序、源数据契约、权重身份和投影配置，完成标记原子发布。
 
 冒烟使用 Finland、均匀分布的 256 个源窗口、种子 0，热身和六臂分别训练两步，完整执行 rolling 评测。另用 1024 个独立源窗口测梯度吞吐与全量 ETA。正式运行状态初始为待确认，冒烟结果不用于评价假设。
+
+## 候选机制 linear
+
+用 `--selector linear` 为 hist 和 oracle 启用平均余弦全局 top-K。默认值 `rr` 沿用逐参考窗口轮询。两种机制均从同一源候选池选取 `floor(0.1 × N)` 个不同窗口，训练预算、采样方式和评测保持一致。
+
+对每个非零 reference sketch 先做 L2 归一化，再求单位向量的等权平均。每个非零 source sketch 做 L2 归一化后与该均值点积。均值向量保留原范数。分数等于显式计算各 reference 与该 source 的余弦后取均值，FP32 下近并列分数可受舍入影响。同分按源窗口 ID 升序。全局 top-K 和逐参考轮询可以产生不同选集。源梯度分块读取，计算每个源窗口的单个分数，无需构造 reference × source 矩阵或存储逐参考排名。
+
+```bash
+HF_HUB_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 python -u scripts/exp/lead-v0-gradient-alignment/run.py --mode smoke --selector linear
+```
+
+两种 selector 在同一个 mode 下共享热身与源梯度缓存，并要求配置完全一致。linear 的选集、正式训练检查点和指标分别保存在 `outputs/lead/smoke-linear/` 或 `outputs/lead/formal-linear/`。同一 mode 下两个 selector 串行运行。正式运行将 `--mode smoke` 改为 `--mode formal`。
