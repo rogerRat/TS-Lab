@@ -1,4 +1,4 @@
-"""Core data structures for RAGE."""
+"""Core data structures for GBDS."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import numpy as np
 
 
 @dataclass(frozen=True)
-class RAGEConfig:
-    """Configuration for RAGE algorithm."""
+class GBDSConfig:
+    """Configuration for GBDS algorithm."""
 
     # Time series protocol
     context_length: int = 512
@@ -76,7 +76,7 @@ class RAGEConfig:
 class WindowStartPoint:
     """Represents a single window starting position within a fragment.
 
-    In RAGE, sampling windows is equivalent to sampling valid start points.
+    In GBDS, sampling windows is equivalent to sampling valid start points.
     Each start point corresponds to exactly one (context, prediction) pair.
     """
     fragment_index: int  # Which fragment this belongs to
@@ -285,7 +285,7 @@ def compute_inner_product(a: np.ndarray, b: np.ndarray) -> float:
 
 
 __all__ = [
-    "RAGEConfig",
+    "GBDSConfig",
     "TimeSeriesFragment",
     "WindowStartPoint",
     "AdaptiveInterval",

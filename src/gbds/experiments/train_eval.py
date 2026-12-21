@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from rage.core import TimeSeriesFragment
+from gbds.core import TimeSeriesFragment
 
 from .metrics import point_metrics, quantile_forecasts
 from .schedule import epoch_checkpoints
@@ -318,7 +318,7 @@ def fine_tune(
             if native_loss is not None:
                 loss = native_loss(windows[micro_indices])
             else:
-                from rage.engines import per_sample_cross_entropy
+                from gbds.engines import per_sample_cross_entropy
                 if prepared is None:
                     tensors = engine.batch_tensors(windows[micro_indices])
                 else:

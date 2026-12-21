@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from rage.experiments.ranking import (DEFAULT_TEMPERATURE, rank_mass,
+from gbds.experiments.ranking import (DEFAULT_TEMPERATURE, rank_mass,
     rank_resampled_windows, frozen_rank_protocol, validate_frozen_rank_protocol,
     apply_frozen_rank)
 
@@ -66,7 +66,7 @@ def test_singleton():
 
 
 def test_trainable_view_roundtrip_keeps_parent_and_forbids_missing_scores():
-    from rage.experiments.resampling import ResampledWindows
+    from gbds.experiments.resampling import ResampledWindows
     parent = ResampledWindows(np.arange(8, dtype=np.float32),
         np.array([[0, 0], [0, 1], [0, 2], [0, 3]]), np.arange(4),
         [0, 1, 4], np.arange(4), [.7, .3], window_length=2, pool_n=4,
@@ -98,7 +98,7 @@ def test_invalid_inputs(scores, counts, temperature):
 
 
 def test_formal_view_persists_frozen_identity_across_serialization():
-    from rage.experiments.resampling import ResampledWindows
+    from gbds.experiments.resampling import ResampledWindows
     parent = ResampledWindows(np.arange(8, dtype=np.float32),
         np.array([[0, 0], [0, 1], [0, 2], [0, 3]]), np.arange(4),
         [0, 1, 4], np.arange(4), [.7, .3], window_length=2, pool_n=4,

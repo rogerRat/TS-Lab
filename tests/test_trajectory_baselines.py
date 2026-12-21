@@ -9,9 +9,9 @@ import torch
 from baselines.trajectory import budget_config, uniform_positions, trajectory_features
 from baselines.less.runner import less_select
 from baselines.less.algorithms import less_influence_scores
-from rage.core import TimeSeriesFragment
-from rage.experiments.arms import WindowIndex
-from rage.execution import SelectionExecution
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.arms import WindowIndex
+from gbds.execution import SelectionExecution
 
 
 def fragments(count=4, length=30):
@@ -59,7 +59,7 @@ def test_feature_mean_before_normalization_and_cache(tmp_path, monkeypatch):
         positions = index.bounds(fid)[0] + uniform_positions(index.fragment_lengths[fid], config)
         expected.append(engine.features(index.windows_at(positions)).mean(axis=0))
     # Both baseline adapters consume precisely the same sampled windows.
-    monkeypatch.setattr("rage.execution.encoder_embeddings", lambda e, w, **kw: e.features(w))
+    monkeypatch.setattr("gbds.execution.encoder_embeddings", lambda e, w, **kw: e.features(w))
     for kind in ("tsds",):
         actual, info = trajectory_features(engine, index, config, kind=kind,
                                            cache_dir=tmp_path, pool_manifest=manifest)
@@ -126,7 +126,7 @@ def test_ivf_and_kde_match_literal_upstream():
 
 def test_shared_thread_policy_also_caps_and_restores_faiss():
     import faiss
-    from rage.execution import selection_execution
+    from gbds.execution import selection_execution
     previous = faiss.omp_get_max_threads()
     engine = Probe()
     engine.execution = SelectionExecution(cpu_threads=2)
@@ -140,8 +140,8 @@ def test_shared_thread_policy_also_caps_and_restores_faiss():
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
 def test_real_chronos_512_64_language_baselines_cold_warm(tmp_path):
     from test_selection_execution import native_engine
-    from rage.engines import ChronosT5Engine, ChronosT5Config, _FullModelProjector
-    from rage.execution import selection_execution
+    from gbds.engines import ChronosT5Engine, ChronosT5Config, _FullModelProjector
+    from gbds.execution import selection_execution
     from baselines.runners import run_baseline
     engine = ChronosT5Engine.__new__(ChronosT5Engine)
     engine.__dict__.update(native_engine().__dict__)
@@ -180,7 +180,7 @@ def test_real_chronos_512_64_language_baselines_cold_warm(tmp_path):
                 np.testing.assert_array_equal(cold.selected.regions[:, 0], copies[:39])
             for key, value in engine.model.state_dict().items():
                 torch.testing.assert_close(value, base[key], rtol=0, atol=0)
-        from rage.experiments.train_eval import run_arm_training
+        from gbds.experiments.train_eval import run_arm_training
         result = run_arm_training(engine, source_windows=cold.selected.prefix(2), source_epochs=4,
             batch_size=2, learning_rate=1e-5, seed=0, checkpoint_dir=tmp_path / "native-training",
             test_windows=index.windows_at(np.array([0, 1])), test_entities=["a", "b"],

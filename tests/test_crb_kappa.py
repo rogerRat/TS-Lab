@@ -2,8 +2,8 @@
 from dataclasses import replace
 import numpy as np
 import pytest
-from rage.core import TimeSeriesFragment
-from rage.crb import CRBConfig, CRBEngine, CRBEngineMulti, _Interval
+from gbds.core import TimeSeriesFragment
+from gbds.crb import CRBConfig, CRBEngine, CRBEngineMulti, _Interval
 
 
 def cfg(n, cover=3, error=0, split=5):

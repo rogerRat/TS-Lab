@@ -162,7 +162,7 @@ check_plotly_font() {
 
 install_plotly_backend() {
     local cache_dir browser route env_prefix
-    cache_dir="$RAGE_INSTALL_ROOT/cache/chrome"
+    cache_dir="$GBDS_INSTALL_ROOT/cache/chrome"
     mkdir -p "$cache_dir"
     browser="$cache_dir/chrome-linux64/chrome"
     if [[ ! -x "$browser" ]]; then
@@ -187,7 +187,7 @@ install_plotly_backend() {
 
 verify_plotly_backend() {
     local browser cache_dir
-    cache_dir="$RAGE_INSTALL_ROOT/cache/chrome"
+    cache_dir="$GBDS_INSTALL_ROOT/cache/chrome"
     browser="${BROWSER_PATH:-$cache_dir/chrome-linux64/chrome}"
     [[ -x "$browser" ]] || { echo "Kaleido Chrome binary missing: $browser" >&2; return 1; }
     check_plotly_chrome_libraries "$browser" false

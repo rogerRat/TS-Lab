@@ -1,4 +1,4 @@
-"""RAGE visualization package boundary.
+"""GBDS visualization package boundary.
 
 This package retains generic loss/performance plotting and runtime setup.
 Legacy feature-space, grid and transfer-method reports have been removed.

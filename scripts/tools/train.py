@@ -18,7 +18,7 @@ import time
 
 
 from configs.logger import configure_logger, format_duration
-from configs.paths import output_path
+from configs.paths import CHECKPOINT_MANIFEST_NAME, output_path
 
 from scripts.tools._common import apply_overrides, dispatch_model_environment, load_config, required, resolve
 
@@ -61,10 +61,10 @@ def _save_model_snapshot(engine, destination: Path) -> None:
 def run(config: dict, *, stage: str) -> Path:
     import numpy as np
     import torch
-    from rage.experiments.full_pool_models import build_model
-    from rage.experiments.lora import apply_student_lora
-    from rage.experiments.students import STUDENTS, HISTORICAL_STUDENTS, NON_DEPLOYABLE_STUDENTS
-    from rage.experiments.train_eval import TrainingRecipe, fine_tune
+    from gbds.experiments.full_pool_models import build_model
+    from gbds.experiments.lora import apply_student_lora
+    from gbds.experiments.students import STUDENTS, HISTORICAL_STUDENTS, NON_DEPLOYABLE_STUDENTS
+    from gbds.experiments.train_eval import TrainingRecipe, fine_tune
 
     model_key = str(required(config, "model"))
     if model_key not in STUDENTS + HISTORICAL_STUDENTS or model_key in NON_DEPLOYABLE_STUDENTS:
@@ -76,7 +76,7 @@ def run(config: dict, *, stage: str) -> Path:
     fixed_subset_payload = data.get("fixed_subset_payload")
     resampling_payload = data.get("resampling_payload")
     if fixed_subset_payload:
-        from rage.experiments.resampling import FixedSubsetWindows
+        from gbds.experiments.resampling import FixedSubsetWindows
         payload_path = resolve(fixed_subset_payload)
         pool_root = resolve(required(data, "resampling_pool"))
         with np.load(payload_path, allow_pickle=False) as archive:
@@ -91,7 +91,7 @@ def run(config: dict, *, stage: str) -> Path:
             window_length=context + horizon, metadata=metadata)
         windows_path = payload_path
     elif resampling_payload:
-        from rage.experiments.resampling import ResampledWindows
+        from gbds.experiments.resampling import ResampledWindows
         payload_path = resolve(resampling_payload)
         pool_root = resolve(required(data, "resampling_pool"))
         with np.load(payload_path, allow_pickle=False) as archive:
@@ -200,7 +200,7 @@ def run(config: dict, *, stage: str) -> Path:
         "training": {**training, "result": result, "lora": lora},
         "checkpoint": str(model_dir),
     }
-    _write_json(model_dir / "rage_checkpoint_manifest.json", manifest)
+    _write_json(model_dir / CHECKPOINT_MANIFEST_NAME, manifest)
     _write_json(destination / "training_manifest.json", manifest)
     for checkpoint_step in evaluation_steps:
         if checkpoint_step == steps:
@@ -215,7 +215,7 @@ def run(config: dict, *, stage: str) -> Path:
             **training, "checkpoint_step": checkpoint_step,
             "result": {"steps": checkpoint_step, "sample_exposures": checkpoint_step * batch_size},
             "lora": lora}
-        _write_json(snapshot_dir / "rage_checkpoint_manifest.json", snapshot_manifest)
+        _write_json(snapshot_dir / CHECKPOINT_MANIFEST_NAME, snapshot_manifest)
         (snapshot_root / ".complete").write_text("complete\n", encoding="ascii")
     (destination / ".complete").write_text("complete\n", encoding="ascii")
     logger.info("stage=complete elapsed=%s output=%s",

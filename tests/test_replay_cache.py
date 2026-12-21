@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rage.core import TimeSeriesFragment
-from rage.crb import CRBConfig, CRBEngine
-from rage.replay_cache import uniform_anchors
-from rage.replay_cache import (
+from gbds.core import TimeSeriesFragment
+from gbds.crb import CRBConfig, CRBEngine
+from gbds.replay_cache import uniform_anchors
+from gbds.replay_cache import (
     CacheGradientComputer,
     ProjectedGradientStore,
     anchor_budget,

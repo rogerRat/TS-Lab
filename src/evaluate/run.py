@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 from configs.logger import configure_logger
-from configs.paths import config_file, output_path, project_path
+from configs.paths import checkpoint_manifest_path, config_file, output_path, project_path
 from evaluate.schemas import EvaluationRunConfig
 
 
@@ -32,19 +32,19 @@ def _resolve_project_path(value: Path) -> Path:
 
 
 def validate_checkpoint(path: Path, require_manifest: bool = True) -> Path:
-    """Require a local Chronos checkpoint and optionally its RAGE manifest.
+    """Require a local Chronos checkpoint and optionally its checkpoint manifest.
 
     @input: path points to a candidate checkpoint directory.
     @output: Resolved checkpoint directory.
     @scenario: Reject incomplete training output before benchmark-specific work.
-    @logic: Requires config/weights; FEV also requires the RAGE manifest.
+    @logic: Requires config/weights; FEV also requires a checkpoint manifest.
     @param path: Candidate checkpoint path.
     """
     checkpoint = _resolve_project_path(path)
-    required = ("config.json", "model.safetensors")
+    required = [checkpoint / name for name in ("config.json", "model.safetensors")]
     if require_manifest:
-        required += ("rage_checkpoint_manifest.json",)
-    if not checkpoint.is_dir() or any(not (checkpoint / name).is_file() for name in required):
+        required.append(checkpoint_manifest_path(checkpoint))
+    if not checkpoint.is_dir() or any(not path.is_file() for path in required):
         raise FileNotFoundError("checkpoint is incomplete: %s" % checkpoint)
     return checkpoint
 

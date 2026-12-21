@@ -25,8 +25,8 @@ from pathlib import Path
 import numpy as np
 from .regions import RegionWindows
 
-from rage.core import TimeSeriesFragment
-from rage.crb import CRBConfig, CRBEngine, CRBEngineMulti, CRBResult, GradientBlock
+from gbds.core import TimeSeriesFragment
+from gbds.crb import CRBConfig, CRBEngine, CRBEngineMulti, CRBResult, GradientBlock
 
 
 @dataclass
@@ -391,7 +391,7 @@ def ads_select(
     coarse_anchor_positions=None,
 ) -> ArmOutput:
     """Run ADS and draw a fixed source-window sample from its probabilities."""
-    from rage.ads import ADSPipeline
+    from gbds.ads import ADSPipeline
 
     if n_select <= 0:
         raise ValueError("n_select must be positive")

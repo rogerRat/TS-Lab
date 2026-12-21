@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from rage.core import TimeSeriesFragment
+from gbds.core import TimeSeriesFragment
 
 from .metrics import history_seasonal_scale
 from .tasks import TaskData, TaskSpec

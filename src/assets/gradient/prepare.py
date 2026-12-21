@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace, field, asdict
 
 import time
 
-from rage.crb import CRBEngineMulti
+from gbds.crb import CRBEngineMulti
 from .cache import GradientCache, FragmentGradients, index_request
 
 
@@ -38,7 +38,7 @@ def prepare_gradients(names, engine, *, run_dir, reference_fragments, pool, inde
     read prepared rows, never silently trigger model work.
     """
     from baselines.trajectory import trajectory_positions
-    from rage.experiments.arms import WindowIndex
+    from gbds.experiments.arms import WindowIndex
     from .blocks import compute_pool_blocks
     from .source_crb_cache import source_cache_directory
     reference_dataset = "reference:" + dataset_tag

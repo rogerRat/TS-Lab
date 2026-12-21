@@ -1,4 +1,4 @@
-"""End-to-end RAGE pipeline orchestrating quadrature, perturbation, selection."""
+"""End-to-end GBDS pipeline orchestrating quadrature, perturbation, selection."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ from dataclasses import dataclass
 from typing import Callable
 import numpy as np
 
-from .core import RAGEConfig, TimeSeriesFragment, compute_cosine_similarity
+from .core import GBDSConfig, TimeSeriesFragment, compute_cosine_similarity
 from .quadrature import AdaptiveQuadratureEngine, QuadratureResult
 from .perturbation import ReferencePerturbationEngine, ReferenceVersion
 from .selection import StableRankingSelector, CandidateScore, FinalSelection
 
 
 @dataclass
-class RAGERunReport:
-    """Summary of a full RAGE run."""
+class GBDSRunReport:
+    """Summary of a full GBDS run."""
 
     estimated_reference_gradient: np.ndarray
     quadrature_results: list[QuadratureResult]
@@ -27,7 +27,7 @@ class RAGERunReport:
     total_start_positions: int
 
 
-class RAGEPipeline:
+class GBDSPipeline:
     """Two-stage pipeline:
 
     Stage 1 — adaptive quadrature recovers the full-reference ranking from
@@ -38,7 +38,7 @@ class RAGEPipeline:
 
     def __init__(
         self,
-        config: RAGEConfig,
+        config: GBDSConfig,
         gradient_computer: Callable[[np.ndarray, int, int], np.ndarray],
     ) -> None:
         self.config = config
@@ -52,7 +52,7 @@ class RAGEPipeline:
         reference_fragments: list[TimeSeriesFragment],
         candidate_fragments: list[TimeSeriesFragment],
         candidate_gradient_computer: Callable[[np.ndarray, int, int], np.ndarray] | None = None,
-    ) -> RAGERunReport:
+    ) -> GBDSRunReport:
         """Execute the full pipeline.
 
         Args:
@@ -107,7 +107,7 @@ class RAGEPipeline:
         selection = self.selector.select(candidate_scores)
         version_norms = self.selector.version_norms(versions)
 
-        return RAGERunReport(
+        return GBDSRunReport(
             estimated_reference_gradient=estimated_G,
             quadrature_results=quadrature_results,
             versions=versions,
@@ -120,4 +120,4 @@ class RAGEPipeline:
         )
 
 
-__all__ = ["RAGEPipeline", "RAGERunReport"]
+__all__ = ["GBDSPipeline", "GBDSRunReport"]

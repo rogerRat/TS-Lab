@@ -6,11 +6,11 @@ import torch
 
 from assets.gradient import GradientCache, WindowRequest, FragmentGradients, GradientDataset
 from assets.gradient.prepare import prepare_gradients
-from rage.crb import CRBConfig, CRBEngineMulti
-from rage.core import TimeSeriesFragment
-from rage.execution import SelectionExecution
-from rage.experiments.arms import WindowIndex
-from rage.experiments.full_pool import select_full_pool
+from gbds.crb import CRBConfig, CRBEngineMulti
+from gbds.core import TimeSeriesFragment
+from gbds.execution import SelectionExecution
+from gbds.experiments.arms import WindowIndex
+from gbds.experiments.full_pool import select_full_pool
 
 
 class Probe:
@@ -103,7 +103,7 @@ def test_all_gradient_methods_score_without_computation_and_reuse_new_temperatur
     names = ["rage", "less", "rage_traj"]
     assets = prepare_gradients(names, probe, run_dir=tmp_path, **kwargs)
     count = probe.count
-    from rage.experiments.ranking import DEFAULT_TEMPERATURE
+    from gbds.experiments.ranking import DEFAULT_TEMPERATURE
     for name in ("less-main","rage-block-maxSum","rage-traj-maxSum"):
         for temperature in (DEFAULT_TEMPERATURE,):
             output = select_full_pool(name, None, run_dir=tmp_path, gradient_assets=assets,

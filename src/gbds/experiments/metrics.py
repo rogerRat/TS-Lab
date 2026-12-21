@@ -67,7 +67,7 @@ def quantile_forecasts(engine, windows: np.ndarray, *, batch_size: int = 128):
         input_ids, attention_mask, scale = tokenizer.context_input_transform(contexts)
         # Forecast from history only. Passing true labels here teacher-forces
         # previous future values into the decoder and is not a forecast exam.
-        from rage.generation import generate_tokens
+        from gbds.generation import generate_tokens
         _tokens, scores = generate_tokens(engine, input_ids.to(engine.device),
                                           attention_mask.to(engine.device), output_scores=True)
         probabilities = torch.softmax(scores, dim=-1)

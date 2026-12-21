@@ -1,4 +1,4 @@
-"""Gradient computation and bounded random projection for RAGE."""
+"""Gradient computation and bounded random projection for GBDS."""
 
 from .chronos import (
     ChronosTinyConfig,

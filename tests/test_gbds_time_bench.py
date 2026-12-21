@@ -3,7 +3,7 @@
 from pathlib import Path
 import pytest
 
-from rage.experiments.time_bench import (
+from gbds.experiments.time_bench import (
     TIME_DATA_ROOT, TIME_DATASETS_YAML,
     build_time_task, build_time_task_specs, load_time_datasets,
     time_seasonality,

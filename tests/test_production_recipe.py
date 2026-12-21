@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 import torch
 
-from rage.experiments.train_eval import (TrainingRecipe, _build_optimizer,
+from gbds.experiments.train_eval import (TrainingRecipe, _build_optimizer,
                                          fine_tune, observation_epochs,
                                          run_arm_training)
 
@@ -172,7 +172,7 @@ def test_clip_grad_norm_matches_manual_reference():
     model, optimizer = reference.model, _build_optimizer(reference.model, recipe)
     rng = np.random.default_rng(11)
     indices = rng.integers(0, len(windows), size=8)
-    from rage.engines import per_sample_cross_entropy
+    from gbds.engines import per_sample_cross_entropy
     tensors = reference.batch_tensors(windows[indices])
     loss = per_sample_cross_entropy(model(**tensors).logits, tensors["labels"]).mean()
     loss.backward()

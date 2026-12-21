@@ -10,7 +10,7 @@ import tempfile
 
 import numpy as np
 
-from rage.crb import CRBResult, GradientBlock
+from gbds.crb import CRBResult, GradientBlock
 from .cache import atomic_json
 from .variants import TrajectoryGradient, aggregate_anchors
 

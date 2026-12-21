@@ -64,7 +64,7 @@ def required(mapping: dict[str, Any], key: str) -> Any:
 
 def dispatch_model_environment(model: str, argv: list[str]) -> int | None:
     """Run the current CLI in the registered model environment when needed."""
-    from rage.experiments.students import ENVIRONMENTS
+    from gbds.experiments.students import ENVIRONMENTS
 
     environment = ENVIRONMENTS.get(model)
     if not environment or os.environ.get("TSL_TOOL_ENV_DISPATCHED") == "1":

@@ -1,7 +1,7 @@
-"""RAGE: Adaptive Reference Quadrature and Stability-Constrained Data Selection."""
+"""Gradient-Based Data Selection (GBDS) for time series."""
 
 from .core import (
-    RAGEConfig,
+    GBDSConfig,
     TimeSeriesFragment,
     WindowStartPoint,
     AdaptiveInterval,
@@ -25,7 +25,7 @@ from .selection import (
     CandidateScore,
     FinalSelection,
 )
-from .pipeline import RAGEPipeline, RAGERunReport
+from .pipeline import GBDSPipeline, GBDSRunReport
 from .ads import ADSConfig, ADSMatch, ADSTrajectoryResult, ADSRunReport, ADSPipeline
 from .crb import (
     CRBConfig,
@@ -40,7 +40,7 @@ from .crb import (
 )
 
 __all__ = [
-    "RAGEConfig",
+    "GBDSConfig",
     "TimeSeriesFragment",
     "WindowStartPoint",
     "AdaptiveInterval",
@@ -57,8 +57,8 @@ __all__ = [
     "StableRankingSelector",
     "CandidateScore",
     "FinalSelection",
-    "RAGEPipeline",
-    "RAGERunReport",
+    "GBDSPipeline",
+    "GBDSRunReport",
     "ADSConfig",
     "ADSMatch",
     "ADSTrajectoryResult",

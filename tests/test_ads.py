@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from rage.ads import (
+from gbds.ads import (
     ADSConfig,
     ADSPipeline,
     aggregate_source_scores,
@@ -14,9 +14,9 @@ from rage.ads import (
     spread_anchor_scores,
     uniform_anchor_positions,
 )
-from rage.core import TimeSeriesFragment
-from rage.experiments.arms import WindowIndex, ads_select
-from rage.ads import _TrajectoryState, _fine_anchor_plan, _regions_for_hits
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.arms import WindowIndex, ads_select
+from gbds.ads import _TrajectoryState, _fine_anchor_plan, _regions_for_hits
 
 
 def test_uniform_coarse_anchors_include_endpoints_and_scale_density():
@@ -258,7 +258,7 @@ def test_target_density_search_and_arm_sampling_interface(tmp_path):
     assert len(selected.window_ids) == 20
     assert selected.cost.gradient_computations > 0
     assert selected.diagnostics["sampling"] == "weighted with replacement"
-    from rage.experiments.regions import load_selection, save_selection
+    from gbds.experiments.regions import load_selection, save_selection
     selection_path = tmp_path / "ads-selection.npz"
     save_selection(selection_path, selected)
     restored = load_selection(selection_path)

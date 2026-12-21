@@ -2,9 +2,9 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from rage.core import TimeSeriesFragment
-from rage.experiments.arms import WindowIndex, streaming_random_select, RANDOM_SAMPLING_REVISION
-from rage.experiments.train_eval import fine_tune
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.arms import WindowIndex, streaming_random_select, RANDOM_SAMPLING_REVISION
+from gbds.experiments.train_eval import fine_tune
 
 
 def test_random_training_draws_from_supplied_pool_with_replacement():

@@ -122,7 +122,7 @@ def forecast_mse(engine, windows, *, batch_size=32):
     errors = []
     for begin in range(0, len(prepared), batch):
         end = begin + batch
-        from rage.generation import generate_tokens
+        from gbds.generation import generate_tokens
         tokens, _ = generate_tokens(engine, prepared.input_ids[begin:end],
                                     prepared.attention_mask[begin:end])
         forecast = engine.tokenizer.output_transform(

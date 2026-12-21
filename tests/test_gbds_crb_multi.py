@@ -6,8 +6,8 @@ import zlib
 
 import numpy as np
 
-from rage.core import TimeSeriesFragment
-from rage.crb import CRBConfig, CRBEngine, CRBEngineMulti
+from gbds.core import TimeSeriesFragment
+from gbds.crb import CRBConfig, CRBEngine, CRBEngineMulti
 
 
 class SyntheticField:

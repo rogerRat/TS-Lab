@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 from test_full_pool_resampling import Probe,inputs
 from assets.gradient.prepare import prepare_gradients
-from rage.experiments.full_pool import select_full_pool,ARM_BASE,validate_cached_selection
-from rage.experiments.ranking import rank_mass,DEFAULT_TEMPERATURE,WINDOW_UNIFORMIZATION_REVISION
-from rage.experiments.reference_opinions import OPINION_ARMS, UNI_ARMS, WIN_UNI_ARMS
-from rage.experiments.regions import save_selection,load_selection
+from gbds.experiments.full_pool import select_full_pool,ARM_BASE,validate_cached_selection
+from gbds.experiments.ranking import rank_mass,DEFAULT_TEMPERATURE,WINDOW_UNIFORMIZATION_REVISION
+from gbds.experiments.reference_opinions import OPINION_ARMS, UNI_ARMS, WIN_UNI_ARMS
+from gbds.experiments.regions import save_selection,load_selection
 
 METHODS=('less-main',)+OPINION_ARMS
 

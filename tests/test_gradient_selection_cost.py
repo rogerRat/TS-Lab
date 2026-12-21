@@ -2,8 +2,8 @@ from dataclasses import replace
 import json
 import numpy as np
 import pytest
-from rage.experiments.gradient_cost import gradient_cost_record
-from rage.experiments.selection_metrics import SelectionMetrics
+from gbds.experiments.gradient_cost import gradient_cost_record
+from gbds.experiments.selection_metrics import SelectionMetrics
 from test_gradient_assets import Probe, cache_at
 from assets.gradient import WindowRequest
 from test_selection_metrics import output

@@ -1,7 +1,7 @@
-"""Shared shard-data schemas retained for the RAGE data pipeline.
+"""Shared shard-data schemas retained for the GBDS data pipeline.
 
 Legacy selection policies, transfer solvers, grid/feature indexes and training
-schedulers have been removed. RAGE algorithms live in the rage package.
+schedulers have been removed. GBDS algorithms live in the gbds package.
 """
 from .spec.errors import TslProtocolError
 

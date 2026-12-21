@@ -4,7 +4,7 @@ import pytest
 
 from assets.gradient import WindowRequest, GradientDataset
 from test_gradient_assets import Probe, cache_at
-from rage.experiments.reference_opinions import reference_scores_many, AGGREGATIONS
+from gbds.experiments.reference_opinions import reference_scores_many, AGGREGATIONS
 
 
 def request(row, dataset='source'):
@@ -130,7 +130,7 @@ def test_shared_cosines_bitwise_equal_legacy_tiled_reductions(modes, device):
     actual = reference_scores_many(refs, src, w, aggregations=modes,
                                    reference_batch=7, source_batch=19, device=device)
     assert set(actual) == set(modes)
-    from rage.experiments.ranking import rank_mass
+    from gbds.experiments.ranking import rank_mass
     counts = np.arange(len(src)) + 1
     for mode in modes:
         np.testing.assert_array_equal(actual[mode][0], expected[mode])
@@ -140,10 +140,10 @@ def test_shared_cosines_bitwise_equal_legacy_tiled_reductions(modes, device):
 
 def test_shared_arms_use_one_score_pass_and_preserve_distribution(tmp_path, monkeypatch):
     from assets.gradient.prepare import prepare_gradients
-    from rage.core import TimeSeriesFragment
-    from rage.crb import CRBConfig
-    from rage.experiments.arms import WindowIndex
-    from rage.experiments import full_pool
+    from gbds.core import TimeSeriesFragment
+    from gbds.crb import CRBConfig
+    from gbds.experiments.arms import WindowIndex
+    from gbds.experiments import full_pool
     pool = [TimeSeriesFragment(np.linspace(1, 3, 60, dtype=np.float32), fragment_id=1)]
     refs = [TimeSeriesFragment(np.linspace(2, 4, 60, dtype=np.float32), fragment_id=2)]
     index = WindowIndex(pool, context_length=4, prediction_length=2)

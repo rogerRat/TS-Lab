@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from rage import (
-    RAGEConfig,
+from gbds import (
+    GBDSConfig,
     TimeSeriesFragment,
     AdaptiveInterval,
     GradientTrajectory,
@@ -15,7 +15,7 @@ from rage import (
     MovingBlockBootstrap,
     ReferencePerturbationEngine,
     StableRankingSelector,
-    RAGEPipeline,
+    GBDSPipeline,
     compute_cosine_similarity,
     compute_inner_product,
 )
@@ -105,7 +105,7 @@ def make_fragment_with_spike(length: int, spike_center: int, spike_width: int = 
     return TimeSeriesFragment(data=values.astype(np.float32), fragment_id=seed)
 
 
-def small_config(**overrides) -> RAGEConfig:
+def small_config(**overrides) -> GBDSConfig:
     defaults = dict(
         context_length=32,
         prediction_length=8,
@@ -123,14 +123,14 @@ def small_config(**overrides) -> RAGEConfig:
         perturbation_seed=7,
     )
     defaults.update(overrides)
-    return RAGEConfig(**defaults)
+    return GBDSConfig(**defaults)
 
 
 # ---------------------------------------------------------------------------
 # Core
 # ---------------------------------------------------------------------------
 
-class TestRAGEConfig:
+class TestGBDSConfig:
     def test_window_length(self) -> None:
         config = small_config()
         assert config.window_length == config.context_length + config.prediction_length
@@ -451,7 +451,7 @@ class TestMovingBlockBootstrap:
 
 
 class TestReferencePerturbationEngine:
-    def _setup(self, config: RAGEConfig):
+    def _setup(self, config: GBDSConfig):
         computer = smooth_gradient_field(seed=13)
         fragments = [make_fragment(length=150, seed=14), make_fragment(length=120, seed=15)]
         engine = AdaptiveQuadratureEngine(config, computer)
@@ -536,7 +536,7 @@ class TestStableRankingSelector:
                 direction = direction + rng.normal(scale=0.01, size=dimension)
             else:
                 direction = np.array([0.0, 1.0, 0.0, 0.0]) + rng.normal(scale=0.01, size=dimension)
-            from rage.perturbation import ReferenceVersion
+            from gbds.perturbation import ReferenceVersion
             versions.append(ReferenceVersion(
                 version_id=r, reference_gradient=direction.astype(np.float32),
                 interval_weights={}, total_weight=1.0,
@@ -557,7 +557,7 @@ class TestStableRankingSelector:
         )
         selector = StableRankingSelector(config)
 
-        from rage.selection import CandidateScore
+        from gbds.selection import CandidateScore
         candidates = [
             CandidateScore(0, 0, 1, np.full(8, 0.9, dtype=np.float32), 1.0, 0.9, 0.9),   # stable + high
             CandidateScore(1, 0, 2, np.full(8, 0.5, dtype=np.float32), 1.0, 0.5, 0.5),   # stable + low
@@ -576,7 +576,7 @@ class TestStableRankingSelector:
         )
         selector = StableRankingSelector(config)
 
-        from rage.selection import CandidateScore
+        from gbds.selection import CandidateScore
         candidates = [
             CandidateScore(0, 0, 1, np.full(8, 0.9, dtype=np.float32), 1.0, 0.9, 0.9),
             CandidateScore(1, 1, 1, np.linspace(0.2, 1.0, 8, dtype=np.float32), 0.25, 0.35, 0.6),
@@ -590,7 +590,7 @@ class TestStableRankingSelector:
     def test_version_norms_flag_degenerate_versions(self) -> None:
         config = small_config()
         selector = StableRankingSelector(config)
-        from rage.perturbation import ReferenceVersion
+        from gbds.perturbation import ReferenceVersion
         versions = [
             ReferenceVersion(0, np.ones(4, dtype=np.float32), {}, 1.0),
             ReferenceVersion(1, np.zeros(4, dtype=np.float32), {}, 1.0),
@@ -609,7 +609,7 @@ class TestStableRankingSelector:
 # Pipeline
 # ---------------------------------------------------------------------------
 
-class TestRAGEPipeline:
+class TestGBDSPipeline:
     def test_end_to_end_run(self) -> None:
         config = small_config(
             context_length=32, prediction_length=8, projection_dimension=8,
@@ -619,7 +619,7 @@ class TestRAGEPipeline:
         reference = [make_fragment(length=150, seed=21)]
         candidates = [make_fragment(length=120, seed=22), make_fragment(length=100, seed=23)]
 
-        pipeline = RAGEPipeline(config, computer)
+        pipeline = GBDSPipeline(config, computer)
         report = pipeline.run(reference, candidates)
 
         num_candidates = sum(
@@ -637,7 +637,7 @@ class TestRAGEPipeline:
         reference = [make_fragment(length=100, seed=25)]
         candidates = [make_fragment(length=90, seed=26)]
 
-        report = RAGEPipeline(config, computer).run(reference, candidates)
+        report = GBDSPipeline(config, computer).run(reference, candidates)
         identities = {(c.fragment_id, c.position) for c in report.candidate_scores}
         expected = {
             (0, int(p))
@@ -651,8 +651,8 @@ class TestRAGEPipeline:
         reference = [make_fragment(length=100, seed=28)]
         candidates = [make_fragment(length=90, seed=29)]
 
-        first = RAGEPipeline(config, computer).run(reference, candidates)
-        second = RAGEPipeline(config, computer).run(reference, candidates)
+        first = GBDSPipeline(config, computer).run(reference, candidates)
+        second = GBDSPipeline(config, computer).run(reference, candidates)
         np.testing.assert_array_equal(
             first.estimated_reference_gradient, second.estimated_reference_gradient
         )
@@ -674,7 +674,7 @@ class TestRAGEPipeline:
             calls["count"] += 1
             return smooth_gradient_field(seed=32)(window, context_length, prediction_length)
 
-        report = RAGEPipeline(
+        report = GBDSPipeline(
             config, smooth_gradient_field(seed=33)
         ).run(reference, candidates, candidate_gradient_computer=candidate_computer)
         num_candidates = len(

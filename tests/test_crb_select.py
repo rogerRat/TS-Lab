@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from rage.ads import uniform_anchor_positions
-from rage.crb_select import (
+from gbds.ads import uniform_anchor_positions
+from gbds.crb_select import (
     CRBSplitConfig,
     interval_kappa,
     select_crb_positions,

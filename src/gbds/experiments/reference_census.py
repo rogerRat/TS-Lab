@@ -105,7 +105,7 @@ def fragment_request(fragment, dataset, lo, hi, c, h):
 
 def prepare_with_oom(cache, request):
     import torch
-    from rage.execution import execution_policy
+    from gbds.execution import execution_policy
     while True:
         try:
             cache.prepare([request])
@@ -142,7 +142,7 @@ def validate_probe(probe, windows):
 
 
 def fragment_geometry(f, reader, c, h, crb, chunk):
-    from rage.crb import CRBEngine
+    from gbds.crb import CRBEngine
     from .reference_geometry import cosine
     n = len(f.data)-c-h+1
     def gradients(fragment, starts):

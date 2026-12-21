@@ -13,7 +13,7 @@ from .development_inputs import load_fragments
 from .native_probe import NativeProbe
 from .regions import load_selection
 from .students import atomic_json
-from rage.execution import SelectionExecution
+from gbds.execution import SelectionExecution
 
 
 def alignment_metrics(source, reference):

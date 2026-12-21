@@ -6,14 +6,14 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from rage.experiments import full_pool
-from rage.experiments.full_pool import ARMS, validate_cached_selection
-from rage.experiments.ranking import (DEFAULT_TEMPERATURE, rank_mass,
+from gbds.experiments import full_pool
+from gbds.experiments.full_pool import ARMS, validate_cached_selection
+from gbds.experiments.ranking import (DEFAULT_TEMPERATURE, rank_mass,
                                       uniformize_intra_trajectory, UNIFORMIZATION_REVISION)
-from rage.experiments.reference_opinions import (UNI_ARMS, LEGACY_UNI_ARMS, BLOCK_UNI_ARMS, WIN_UNI_ARMS, is_uni_arm,
+from gbds.experiments.reference_opinions import (UNI_ARMS, LEGACY_UNI_ARMS, BLOCK_UNI_ARMS, WIN_UNI_ARMS, is_uni_arm,
                                                  selection_options, weight_placement_for)
-from rage.experiments.resampling import ResampledWindows
-from rage.crb import CRBConfig
+from gbds.experiments.resampling import ResampledWindows
+from gbds.crb import CRBConfig
 
 
 def _selection(probabilities, counts, trajectory_ids, scores=None,
@@ -166,7 +166,7 @@ def test_validate_cached_selection_distinguishes_uni_identity():
     base_metadata['scoring_revision'] = 'full-pool-rank-volume-v5'
     base_metadata['probability_mapping'] = 'object-rank-exponential-interval-v5'
     base_metadata['crb'] = asdict(crb)
-    from rage.experiments.ranking import frozen_rank_protocol
+    from gbds.experiments.ranking import frozen_rank_protocol
     base_metadata['frozen_rank_protocol'] = frozen_rank_protocol()
     validate_cached_selection(base_metadata, arm='rage-block-linearSum', identity=identity,
         manifest=manifest, crb=crb, temperature=DEFAULT_TEMPERATURE)

@@ -22,9 +22,9 @@ from adapters.foundation.eval.common import predict_quantiles
 from configs.logger import configure_logger, format_duration
 from configs.paths import config_file, output_path, project_path
 from gradient.new_foundation import ChronosFamilyGradientEngine
-from rage.experiments.students import adapter_engine
-from rage.experiments.resampling import FixedSubsetWindows
-from rage.experiments.train_eval import TrainingRecipe, fine_tune
+from gbds.experiments.students import adapter_engine
+from gbds.experiments.resampling import FixedSubsetWindows
+from gbds.experiments.train_eval import TrainingRecipe, fine_tune
 
 from data import read_source, read_time
 from scoring import linear_top_rows, ranked_prefix, round_robin, unit_rows

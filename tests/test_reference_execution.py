@@ -2,7 +2,7 @@ from threading import Barrier, Lock
 import numpy as np
 import pytest
 
-from rage.experiments.reference_execution import gradient_agreement, choose_execution
+from gbds.experiments.reference_execution import gradient_agreement, choose_execution
 
 
 def test_agreement_tiny_gradients_and_identity_shape():
@@ -26,11 +26,11 @@ def test_choose_valid_throughput_and_low_memory():
 def test_published_reader_and_async_geometry_match_sync(tmp_path):
     from types import SimpleNamespace
     from assets.gradient.cache import GradientCache
-    from rage.core import TimeSeriesFragment
-    from rage.crb import CRBConfig
-    from rage.execution import SelectionExecution
-    from rage.experiments.reference_census import collect_references
-    from rage.experiments.reference_execution import PublishedGradientRows
+    from gbds.core import TimeSeriesFragment
+    from gbds.crb import CRBConfig
+    from gbds.execution import SelectionExecution
+    from gbds.experiments.reference_census import collect_references
+    from gbds.experiments.reference_execution import PublishedGradientRows
     class Probe:
         device = 'cpu'
         execution = SelectionExecution(gradient_batch=3)
@@ -60,8 +60,8 @@ def test_published_reader_and_async_geometry_match_sync(tmp_path):
 
 
 def test_tuner_preserves_science_and_rejects_wrong_batch():
-    from rage.execution import SelectionExecution
-    from rage.experiments.reference_execution import tune_execution
+    from gbds.execution import SelectionExecution
+    from gbds.experiments.reference_execution import tune_execution
     class Probe:
         device = 'cpu'
         execution = SelectionExecution(gradient_batch=1, gradient_workers=1)

@@ -8,8 +8,8 @@ import torch
 
 from adapters.foundation import build_adapter, get_model_spec
 from adapters.foundation.training import FineTuneConfig
-from rage.experiments.metrics import point_metrics
-from rage.experiments.students import (STUDENTS, adapter_engine, atomic_json,
+from gbds.experiments.metrics import point_metrics
+from gbds.experiments.students import (STUDENTS, adapter_engine, atomic_json,
                                       run_student_task, worker_command)
 
 
@@ -86,7 +86,7 @@ def test_duplicate_selection_rows_reach_training_unchanged(tmp_path, monkeypatch
     np.savez(tmp_path / 'selection.npz', windows=windows, ids=ids)
     manifest['selections'] = {'tsds': manifest['selections']['random']}
     atomic_json(path, manifest)
-    from rage.experiments import train_eval
+    from gbds.experiments import train_eval
     original_train = train_eval.run_arm_training
     received = []
 
@@ -112,7 +112,7 @@ def test_excluded_models_cannot_become_students_and_env_is_explicit(tmp_path):
         with pytest.raises(ValueError,match='excluded'):
             worker_command(key,tmp_path/'task.json',tmp_path/'out')
     command=worker_command('timemoe-200m',tmp_path/'task.json',tmp_path/'out')
-    assert command[:6]==['conda','run','--no-capture-output','-n','rage-timemoe','python']
+    assert command[:6]==['conda','run','--no-capture-output','-n','gbds-timemoe','python']
     assert worker_command('timemoe-200m',tmp_path/'t',tmp_path/'o',
                            environments={'timemoe-200m':'/env/bin/python'})[0]=='/env/bin/python'
     assert FineTuneConfig(512,64).weight_decay==.01
@@ -133,7 +133,7 @@ def test_official_timemoe_batch_is_shifted_all_selected_points_not_exam():
 
 
 def test_fev_scale_only_uses_history_before_each_forecast(monkeypatch,tmp_path):
-    from rage.experiments import tasks
+    from gbds.experiments import tasks
     values=np.arange(2000,dtype=np.float64)
     monkeypatch.setattr(tasks,'load_bundle_index',lambda path: None)
     monkeypatch.setattr(tasks,'_usable_full_series',lambda *a,**k: [('ETT_1H:a',values)])

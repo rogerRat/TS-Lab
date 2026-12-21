@@ -96,7 +96,7 @@ def supports_greedy_graph(model):
 @torch.no_grad()
 def generate_tokens(engine, input_ids, attention_mask, *, output_scores=False):
     """Common forecast backend for selection and downstream evaluation."""
-    from rage.execution import execution_policy
+    from gbds.execution import execution_policy
 
     horizon = engine.config.prediction_length
     use_graph = (execution_policy(engine).generation == "cuda_graph"

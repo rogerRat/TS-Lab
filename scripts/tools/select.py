@@ -23,7 +23,7 @@ from scripts.tools._common import apply_overrides, dispatch_model_environment, l
 
 
 def _load_fragments(path: Path, *, id_key: str, entity_key: str):
-    from rage.core import TimeSeriesFragment
+    from gbds.core import TimeSeriesFragment
 
     with np.load(path, allow_pickle=False) as archive:
         required_fields = {"values", "offsets"}
@@ -71,13 +71,13 @@ def _gradient_cache(config, engine, identity, source_path, reference_path):
 
 
 def run(config: dict, method: str) -> Path:
-    from rage.experiments.arms import (
+    from gbds.experiments.arms import (
         WindowIndex, streaming_random_select, ads_select, rage_crb_select,
     )
-    from rage.experiments.regions import save_selection
-    from rage.ads import ADSConfig
-    from rage.execution import selection_execution
-    from rage.experiments.full_pool_models import build_model
+    from gbds.experiments.regions import save_selection
+    from gbds.ads import ADSConfig
+    from gbds.execution import selection_execution
+    from gbds.experiments.full_pool_models import build_model
     from assets.gradient.cache import FragmentGradients
 
     model = str(required(config, "model"))

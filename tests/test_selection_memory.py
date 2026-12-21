@@ -5,7 +5,7 @@ import threading
 import numpy as np
 import pytest
 
-from rage.experiments.resampling import rage_global_marginal, rage_marginal
+from gbds.experiments.resampling import rage_global_marginal, rage_marginal
 
 
 class GuardedRows(list):

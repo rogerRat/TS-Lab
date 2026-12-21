@@ -13,14 +13,14 @@ def test_canonical_and_compatibility_package_imports() -> None:
         "assets.dataset_processing.shard_dataset",
         "gradient",
         "gradient.chronos",
-        "rage.experiments.data",
+        "gbds.experiments.data",
     )
     for module_name in module_names:
         assert importlib.import_module(module_name) is not None
 
 
 def test_project_implementations_live_under_src_and_baselines_are_separate():
-    for name in ('rage', 'tsl', 'gradient', 'adapters', 'assets', 'evaluate'):
+    for name in ('gbds', 'tsl', 'gradient', 'adapters', 'assets', 'evaluate'):
         module = importlib.import_module(name)
         assert Path(module.__file__).resolve().is_relative_to(PROJECT_ROOT / 'src')
         assert not (PROJECT_ROOT / name).exists()
@@ -31,7 +31,7 @@ def test_project_implementations_live_under_src_and_baselines_are_separate():
 
 def test_moved_modules_keep_repository_data_roots():
     for name in ('evaluate.fev', 'evaluate.time', 'evaluate.run',
-                 'rage.experiments.time_bench'):
+                 'gbds.experiments.time_bench'):
         assert importlib.import_module(name).PROJECT_ROOT == PROJECT_ROOT
 
 
@@ -40,7 +40,7 @@ def test_moved_modules_keep_repository_data_roots():
 def test_installed_packages_import_outside_repository(tmp_path):
     result = subprocess.run(
         [sys.executable, '-c',
-         'import rage, tsl, baselines, configs.paths; '
+         'import gbds, tsl, baselines, configs.paths; '
          'from baselines.runners import run_baseline'],
         cwd=tmp_path, capture_output=True, text=True,
     )

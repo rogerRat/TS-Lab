@@ -9,7 +9,7 @@ main configuration.  Calibrate once per model, then freeze for the whole
 suite; sensitivity scans at 0.5x / 1x / 2x are separate.
 
 Usage:
-    python -m rage.experiments.calibrate_epsilon --scan-dir <mechanism1 out>
+    python -m gbds.experiments.calibrate_epsilon --scan-dir <mechanism1 out>
 """
 
 from __future__ import annotations

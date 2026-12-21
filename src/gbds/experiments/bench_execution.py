@@ -9,14 +9,14 @@ import time
 import torch
 from transformers import T5Config, T5ForConditionalGeneration
 
-from rage.generation import GreedyGraph
+from gbds.generation import GreedyGraph
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--full-size", action="store_true")
-    parser.add_argument("--suite", choices=["greedy", "projection", "cpu", "baselines", "rage"], default="greedy")
+    parser.add_argument("--suite", choices=["greedy", "projection", "cpu", "baselines", "gbds"], default="greedy")
     args = parser.parse_args()
     if args.suite != "greedy":
         report = globals()["bench_" + args.suite](args)
@@ -113,9 +113,9 @@ def bench_cpu(args):
     from dataclasses import replace
     import numpy as np
     from baselines.common import reference_windows
-    from rage.core import TimeSeriesFragment
-    from rage import crb
-    old = legacy_module("src/rage/crb.py", "rage._benchmark_old_crb")
+    from gbds.core import TimeSeriesFragment
+    from gbds import crb
+    old = legacy_module("src/rage/crb.py", "gbds._benchmark_old_crb")
     old_common = legacy_module("baselines/common.py", "baselines._benchmark_old_common")
     fragments = [TimeSeriesFragment(np.arange(10000, dtype=np.float32) + i/10, fragment_id=i)
                  for i in range(12)]
@@ -165,15 +165,15 @@ def bench_baselines(args):
     import importlib
     import numpy as np
     from chronos import ChronosConfig
-    from rage.core import TimeSeriesFragment
-    from rage.engines import ChronosT5Config, ChronosT5Engine, _FullModelProjector
-    from rage.execution import SelectionExecution, selection_execution
-    from rage.experiments.arms import WindowIndex
+    from gbds.core import TimeSeriesFragment
+    from gbds.engines import ChronosT5Config, ChronosT5Engine, _FullModelProjector
+    from gbds.execution import SelectionExecution, selection_execution
+    from gbds.experiments.arms import WindowIndex
     torch.manual_seed(42)
     torch.set_num_threads(4)
-    old_engine_module = legacy_module("src/rage/engines.py", "rage._benchmark_old_engines")
+    old_engine_module = legacy_module("src/rage/engines.py", "gbds._benchmark_old_engines")
     old_common = legacy_module("baselines/common.py", "baselines._benchmark_old_common")
-    old_arms = legacy_module("src/rage/experiments/arms.py", "rage.experiments._benchmark_old_arms")
+    old_arms = legacy_module("src/rage/experiments/arms.py", "gbds.experiments._benchmark_old_arms")
     config = T5Config(vocab_size=4096, d_model=512 if args.full_size else 64,
                       d_ff=2048 if args.full_size else 128, d_kv=64 if args.full_size else 16,
                       num_layers=6 if args.full_size else 1,
@@ -187,7 +187,7 @@ def bench_baselines(args):
         model_type="seq2seq", context_length=512, prediction_length=64,
         num_samples=1, temperature=1., top_k=50, top_p=1.).create_tokenizer()
     engines=[]
-    for module in (old_engine_module, importlib.import_module("rage.engines")):
+    for module in (old_engine_module, importlib.import_module("gbds.engines")):
         engine=module.ChronosT5Engine.__new__(module.ChronosT5Engine)
         engine.model=model
         engine.tokenizer=tokenizer
@@ -260,10 +260,10 @@ def bench_baselines(args):
     return report
 
 
-def bench_rage(args):
+def bench_gbds(args):
     import numpy as np
-    from rage.core import TimeSeriesFragment
-    from rage.experiments import arms
+    from gbds.core import TimeSeriesFragment
+    from gbds.experiments import arms
     pool = [TimeSeriesFragment(np.arange(2400, dtype=np.float32)+i/7,fragment_id=i)
             for i in range(16)]
     reference = [TimeSeriesFragment(np.arange(1600,dtype=np.float32)+i/3,fragment_id=100+i)

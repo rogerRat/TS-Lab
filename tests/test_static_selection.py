@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from rage.static_selection import selection_size, select_round_robin, select_topk
+from gbds.static_selection import selection_size, select_round_robin, select_topk
 
 
 def test_selection_size_uses_ceiling_for_static_ratio():

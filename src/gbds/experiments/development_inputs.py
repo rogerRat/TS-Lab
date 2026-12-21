@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from rage.core import TimeSeriesFragment
+from gbds.core import TimeSeriesFragment
 
 
 def save_fragments(path, fragments):

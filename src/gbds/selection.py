@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 import numpy as np
 
-from .core import RAGEConfig, compute_cosine_similarity, compute_inner_product
+from .core import GBDSConfig, compute_cosine_similarity, compute_inner_product
 from .perturbation import ReferenceVersion
 
 
@@ -58,7 +58,7 @@ class StableRankingSelector:
     q_i^(α) measures conservative utility under unfavorable versions.
     """
 
-    def __init__(self, config: RAGEConfig) -> None:
+    def __init__(self, config: GBDSConfig) -> None:
         self.config = config
 
     def score_candidates(

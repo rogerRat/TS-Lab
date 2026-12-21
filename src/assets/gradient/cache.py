@@ -120,7 +120,7 @@ class GradientCache:
                         else "projected_per_window_gradient"),
             storage_dtype="bfloat16", storage_encoding="uint16-bits",
             index_columns=["fragment_id", "physical_start_1based"])))
-        shared = os.environ.get("RAGE_GRADIENT_CACHE_ROOT")
+        shared = os.environ.get("GBDS_GRADIENT_CACHE_ROOT")
         root = Path(shared) if shared else Path(run_dir) / "grad_cache"
         from configs.paths import PROJECT_ROOT
         root = root.resolve()
@@ -259,7 +259,7 @@ class GradientCache:
             return
         if self.frozen or self._lock.closed:
             raise RuntimeError("selection requested an unprepared gradient; add it to assets requirements")
-        from rage.execution import execution_policy
+        from gbds.execution import execution_policy
         batch = execution_policy(self.engine).batch_size(
             self.engine, "gradient", fallback=32, count=len(pending))
         # Dataset shards keep source and reference identities separate.

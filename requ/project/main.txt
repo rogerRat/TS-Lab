@@ -1,4 +1,4 @@
-# Direct dependencies owned by the RAGE repository main environment.
+# Direct dependencies owned by the GBDS repository main environment.
 # Third-party model and benchmark requirements are composed by ../requirements.txt.
 -r native-selection.txt
 

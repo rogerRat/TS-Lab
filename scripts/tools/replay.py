@@ -32,7 +32,7 @@ import numpy as np
 
 from configs.logger import configure_logger, format_bytes, format_duration
 from configs.paths import output_path
-from rage.replay_cache import (
+from gbds.replay_cache import (
     ProjectedGradientStore,
     anchor_budget,
     bisection_plan,
@@ -231,7 +231,7 @@ def replay(config: dict) -> Path:
         "bisect_rule": ("CRB coverage stage only: repeated widest-gap midpoint bisection, error and split "
                         "density set to 0, detection disabled; ties prefer the wider gap then the leftmost gap"),
         "uniform_rule": "Budget-matched nearest-integer linspace(0, N-1, K) anchors",
-        "reconstruction_rule": ("rage.window_reconstruction.interpolate_window_gradients: piecewise linear on "
+        "reconstruction_rule": ("gbds.window_reconstruction.interpolate_window_gradients: piecewise linear on "
                                 "raw anchor vectors, anchors returned exactly, never extrapolated"),
         "metric_rule": ("Per window relative L2 = ||estimate - truth|| / ||truth|| and cosine(estimate, truth); "
                         "averages include anchor windows unless marked non_anchor"),

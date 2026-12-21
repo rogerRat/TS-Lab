@@ -1,4 +1,4 @@
-"""Smoke run: RAGE pipeline with the real ChronosTiny gradient engine.
+"""Smoke run: GBDS pipeline with the real ChronosTiny gradient engine.
 
 Builds a from-scratch ChronosTiny model (no downloads), synthesises
 reference and candidate fragments with a transient regime change, and runs
@@ -30,7 +30,7 @@ def build_engine(context_length: int, prediction_length: int, projection_dimensi
 
 
 def synthetic_fragments(window_length: int, extra: int, seed: int):
-    from rage.core import TimeSeriesFragment
+    from gbds.core import TimeSeriesFragment
 
     rng = np.random.default_rng(seed)
     length = window_length + extra
@@ -62,9 +62,9 @@ def main() -> int:
     parser.add_argument("--device", default="auto")
     args = parser.parse_args()
 
-    from rage.bridge import ChronosGradientComputer
-    from rage.core import RAGEConfig
-    from rage.pipeline import RAGEPipeline
+    from gbds.bridge import ChronosGradientComputer
+    from gbds.core import GBDSConfig
+    from gbds.pipeline import GBDSPipeline
 
     window_length = args.context_length + args.prediction_length
     engine = build_engine(
@@ -75,7 +75,7 @@ def main() -> int:
     computer = ChronosGradientComputer(engine)
     reference, candidates = synthetic_fragments(window_length, args.extra, seed=0)
 
-    config = RAGEConfig(
+    config = GBDSConfig(
         context_length=args.context_length,
         prediction_length=args.prediction_length,
         direction_tolerance=0.05,
@@ -89,7 +89,7 @@ def main() -> int:
         lower_quantile=0.25,
         projection_dimension=args.projection_dimension,
     )
-    report = RAGEPipeline(config, computer).run(reference, candidates)
+    report = GBDSPipeline(config, computer).run(reference, candidates)
 
     print(f"reference anchors: {report.reference_backward_count}/{report.total_start_positions} starts")
     print(f"||G|| = {report.reference_gradient_norm:.4f}")

@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from rage.core import TimeSeriesFragment
-from rage.crb import CRBConfig, CRBEngine, CRBPipeline, match_blocks
+from gbds.core import TimeSeriesFragment
+from gbds.crb import CRBConfig, CRBEngine, CRBPipeline, match_blocks
 
 
 def fragment_with_positions(count: int, *, context: int = 2, horizon: int = 1,

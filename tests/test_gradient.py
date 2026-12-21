@@ -81,7 +81,7 @@ def test_parameter_hash_projector_is_fixed_shape_and_seeded() -> None:
 
 
 def test_full_projection_compact_tables_preserve_original_global_random_stream():
-    from rage.engines import _FullModelProjector
+    from gbds.engines import _FullModelProjector
     params = [("a", torch.nn.Parameter(torch.ones(7))), ("b", torch.nn.Parameter(torch.ones(16)))]
     projector = _FullModelProjector(params, 9, 10, torch.device("cpu"))
     rng = np.random.default_rng(10)

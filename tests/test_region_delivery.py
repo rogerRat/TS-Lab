@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from rage.core import TimeSeriesFragment
-from rage.experiments.arms import ArmOutput, SelectionCost, WindowIndex, trajectory_level_select
-from rage.experiments.regions import (RegionWindows, block_regions, deliver_regions,
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.arms import ArmOutput, SelectionCost, WindowIndex, trajectory_level_select
+from gbds.experiments.regions import (RegionWindows, block_regions, deliver_regions,
                                      deliver_trajectories, load_selection, save_selection)
 
 
@@ -79,7 +79,7 @@ def test_retired_raw_reference_mean_delivery_is_rejected():
 @pytest.mark.parametrize("student", ["chronos-small", "timesfm-2.5", "timemoe-200m"])
 def test_region_worker_sampling_and_epoch_budget(tmp_path, student):
     from test_multistudent import TinyAdapter, make_manifest
-    from rage.experiments.students import adapter_engine, atomic_json, run_student_task
+    from gbds.experiments.students import adapter_engine, atomic_json, run_student_task
     path, manifest = make_manifest(tmp_path)
     # Two copies plus a second trajectory, all longer than one training window.
     values = np.r_[np.arange(12), np.arange(12), np.arange(10) + 20].astype(np.float32) / 100

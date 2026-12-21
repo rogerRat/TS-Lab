@@ -13,9 +13,9 @@ RUN apt-get update \
 
 COPY requ/ /tmp/requ/
 
-RUN micromamba create --yes --prefix /opt/conda/envs/rage python=3.10 pip 'setuptools>=68' \
-    && micromamba run --prefix /opt/conda/envs/rage python -m pip install --extra-index-url https://download.pytorch.org/whl/cu128 'torch==2.7.1+cu128' \
-    && micromamba run --prefix /opt/conda/envs/rage python -m pip install -r /tmp/requ/requirements.txt \
+RUN micromamba create --yes --prefix /opt/conda/envs/gbds python=3.10 pip 'setuptools>=68' \
+    && micromamba run --prefix /opt/conda/envs/gbds python -m pip install --extra-index-url https://download.pytorch.org/whl/cu128 'torch==2.7.1+cu128' \
+    && micromamba run --prefix /opt/conda/envs/gbds python -m pip install -r /tmp/requ/requirements.txt \
     && micromamba clean --all --yes
 
 
@@ -30,15 +30,15 @@ RUN set -eux; \
             test -z "${extra}"; \
             git clone "${url}" "/tmp/third_parties/${name}"; \
             git -C "/tmp/third_parties/${name}" checkout --detach "${commit}"; \
-            micromamba run --prefix /opt/conda/envs/rage python -m pip install --no-deps "/tmp/third_parties/${name}"; \
+            micromamba run --prefix /opt/conda/envs/gbds python -m pip install --no-deps "/tmp/third_parties/${name}"; \
         done < "${lock}"; \
     done; \
-    micromamba run --prefix /opt/conda/envs/rage python -m pip check; \
+    micromamba run --prefix /opt/conda/envs/gbds python -m pip check; \
     rm -rf /tmp/third_parties /tmp/requ
 
 FROM ${CUDA_IMAGE} AS runtime
 
-ENV CONDA_PREFIX=/opt/conda/envs/rage
+ENV CONDA_PREFIX=/opt/conda/envs/gbds
 ENV PATH=${CONDA_PREFIX}/bin:${PATH}
 ENV PYTHONPATH=/workspace/src:/workspace
 ENV HF_HOME=/workspace/.cache/huggingface
@@ -47,7 +47,7 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends bash ca-certificates libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=environment-builder /opt/conda/envs/rage /opt/conda/envs/rage
+COPY --from=environment-builder /opt/conda/envs/gbds /opt/conda/envs/gbds
 
 WORKDIR /workspace
 COPY . /workspace

@@ -4,14 +4,14 @@ import numpy as np
 import pytest
 import torch
 
-from rage.core import TimeSeriesFragment
-from rage.experiments.arms import ArmOutput, SelectionCost, WindowIndex
-from rage.experiments.regions import save_selection, load_selection
-from rage.experiments.resampling import (
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.arms import ArmOutput, SelectionCost, WindowIndex
+from gbds.experiments.regions import save_selection, load_selection
+from gbds.experiments.resampling import (
     ResampledWindows, InfeasibleReference, rage_marginal, ranked_mass,
 )
-from rage.experiments.schedule import exposure_checkpoints
-from rage.experiments.train_eval import fine_tune
+from gbds.experiments.schedule import exposure_checkpoints
+from gbds.experiments.train_eval import fine_tune
 
 
 def pool_index():
@@ -153,7 +153,7 @@ def test_tiny_positive_mass_is_not_lost_in_sampler_cdf():
 
 
 def test_alias_retains_zeros_and_mixed_tiny_masses():
-    from rage.experiments.resampling import alias_table
+    from gbds.experiments.resampling import alias_table
     probabilities = np.array([.7, 1e-30, 0., .3, 1e-20, 0.])
     acceptance, aliases = alias_table(probabilities)
     represented = acceptance.copy()

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from rage.experiments.resampling import rage_marginal, InfeasibleReference
+from gbds.experiments.resampling import rage_marginal, InfeasibleReference
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')

@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 import torch
 
-from rage.experiments import train_eval
-from rage.experiments.schedule import epoch_checkpoints
-from rage.experiments.metrics import quantile_forecasts
-from rage.experiments.checkpoint_report import write_checkpoint_report
+from gbds.experiments import train_eval
+from gbds.experiments.schedule import epoch_checkpoints
+from gbds.experiments.metrics import quantile_forecasts
+from gbds.experiments.checkpoint_report import write_checkpoint_report
 
 
 class Model(torch.nn.Module):
@@ -48,7 +48,7 @@ def test_document_epoch_steps(n, steps):
 
 
 def test_native_baseline_coverage_counts_overlap_and_repeats_once():
-    from rage.experiments.deploy import selection_coverage
+    from gbds.experiments.deploy import selection_coverage
     stats=selection_coverage([(1,1),(1,1),(1,3),(2,1)],4)
     assert stats == {'selected_windows':4,'unique_windows':3,'unique_points':10,
                      'disjoint_window_equivalents':2.5, 'budget_windows':4, 'budget_points':16,

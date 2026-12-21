@@ -9,7 +9,7 @@ from assets.gradient import GradientCache, WindowRequest
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    from rage.experiments.students import STUDENTS, HISTORICAL_STUDENTS
+    from gbds.experiments.students import STUDENTS, HISTORICAL_STUDENTS
     parser.add_argument("--model", choices=STUDENTS + HISTORICAL_STUDENTS, required=True)
     parser.add_argument("--gradient-kind", choices=("full_model", "output_head"),
                         default="full_model", help="full parameters or output-head proxy")
@@ -27,8 +27,8 @@ def main(argv=None):
         ids = payload["window_ids"]
     if windows.ndim != 2 or ids.shape != (len(windows), 2):
         raise ValueError("windows and window_ids must align")
-    from rage.experiments.full_pool_models import build_model
-    from rage.execution import SelectionExecution, selection_execution
+    from gbds.experiments.full_pool_models import build_model
+    from gbds.execution import SelectionExecution, selection_execution
     _, probe, identity = build_model(args.model, model_path=args.ckpt, device=args.device)
     probe.execution = SelectionExecution(gradient_batch=args.gradient_batch_size,
                                          gradient_workers=args.gradient_workers)

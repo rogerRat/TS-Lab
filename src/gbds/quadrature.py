@@ -8,7 +8,7 @@ from collections import deque
 import numpy as np
 
 from .core import (
-    RAGEConfig,
+    GBDSConfig,
     TimeSeriesFragment,
     AdaptiveInterval,
     GradientTrajectory,
@@ -54,7 +54,7 @@ class QuadratureResult:
 class MidpointResidualComputer:
     """Computes midpoint interpolation residuals for adaptive subdivision."""
 
-    config: RAGEConfig
+    config: GBDSConfig
 
     def direction_residual(self, gradient_mid: np.ndarray, gradient_interp: np.ndarray) -> float:
         """Compute cosine residual: 1 - cos(g_mid, g_interp)."""
@@ -99,7 +99,7 @@ class AdaptiveQuadratureEngine:
     stages of the pipeline are meant to share one such anchor set.
     """
 
-    config: RAGEConfig
+    config: GBDSConfig
     gradient_computer: Callable[[np.ndarray, int, int], np.ndarray]  # window -> projected gradient
     anchor_cache: dict[tuple[int, int], np.ndarray] | None = None
     residual_computer: MidpointResidualComputer = field(init=False)

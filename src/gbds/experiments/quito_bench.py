@@ -6,7 +6,7 @@ import numpy as np
 from configs.paths import PROJECT_ROOT
 from evaluate.quito_data import (REVISION, SEASONALITY, iter_series,
                                 window_starts, seasonal_scale, validate_snapshot)
-from rage.core import TimeSeriesFragment
+from gbds.core import TimeSeriesFragment
 from .tasks import TaskData, TaskSpec
 
 DEFAULT_ROOT = PROJECT_ROOT / "data" / "bench" / "quito" / REVISION

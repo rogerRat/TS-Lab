@@ -4,13 +4,13 @@ import numpy as np
 import pytest
 import torch
 
-from rage.core import TimeSeriesFragment
-from rage.crb import CRBConfig
-from rage.execution import SelectionExecution, selection_execution
-from rage.experiments.arms import WindowIndex
-from rage.experiments.full_pool import ARMS, select_full_pool
+from gbds.core import TimeSeriesFragment
+from gbds.crb import CRBConfig
+from gbds.execution import SelectionExecution, selection_execution
+from gbds.experiments.arms import WindowIndex
+from gbds.experiments.full_pool import ARMS, select_full_pool
 from assets.gradient import GradientCache
-from rage.experiments.resampling import ResampledWindows, trajectory_distribution
+from gbds.experiments.resampling import ResampledWindows, trajectory_distribution
 
 
 

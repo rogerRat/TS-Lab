@@ -1,6 +1,6 @@
-"""Bridge between the ChronosTiny gradient engine and the RAGE pipeline.
+"""Bridge between the ChronosTiny gradient engine and the GBDS pipeline.
 
-The RAGE core is numpy-only and receives gradients through a callable
+The GBDS core is numpy-only and receives gradients through a callable
 ``gradient_computer(window, context_length, prediction_length) -> np.ndarray``.
 This module adapts ``gradient.ChronosTinyGradientEngine`` (torch) to that
 contract, optionally batching candidate windows for throughput.
@@ -40,9 +40,9 @@ class ChronosGradientComputer:
 
 
 def batched_candidate_computer(computer: ChronosGradientComputer, batch_size: int = 8) -> Callable:
-    """Wrap a ChronosGradientComputer into RAGE's candidate-computer contract.
+    """Wrap a ChronosGradientComputer into GBDS's candidate-computer contract.
 
-    RAGE calls the candidate computer one window at a time; this wrapper
+    GBDS calls the candidate computer one window at a time; this wrapper
     keeps that contract while accumulating windows into engine-sized batches
     internally is unnecessary because the engine already chunks internally.
     Kept as an explicit alias point for future batching experiments.

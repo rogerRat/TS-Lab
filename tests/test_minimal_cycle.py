@@ -7,8 +7,8 @@ import torch
 
 from assets.dataset_processing.load.bundle import BundleLoadWriter
 from assets.dataset_processing.shard_dataset import ShardDatasetReader
-from rage.experiments.students import run_student_task
-from rage.static_selection import selection_size, select_round_robin, select_topk
+from gbds.experiments.students import run_student_task
+from gbds.static_selection import selection_size, select_round_robin, select_topk
 
 
 class TinyForecastEngine:

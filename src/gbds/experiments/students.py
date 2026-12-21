@@ -19,16 +19,16 @@ STUDENTS = (
 NON_DEPLOYABLE_STUDENTS = frozenset(("sundial-base-128m", "timesfm-3.0"))
 HISTORICAL_STUDENTS = ("chronos-small",)
 ENVIRONMENTS = dict(zip(STUDENTS, (
-    "rage", "rage", "rage-timesfm", "rage-timemoe", "rage-timerxl",
-    "rage-sundial", "rage-chronos2", "rage-chronos2", "rage-chronos2",
-    "rage-chronos2", "rage-chronos2", "rage-moirai2",
+    "gbds", "gbds", "gbds-timesfm", "gbds-timemoe", "gbds-timerxl",
+    "gbds-sundial", "gbds-chronos2", "gbds-chronos2", "gbds-chronos2",
+    "gbds-chronos2", "gbds-chronos2", "gbds-moirai2",
 )))
 PARAMETER_COUNTS = dict(zip(STUDENTS, (
     8_394_496, 201_374_976, 231_289_280, 453_196_800, 84_142_080,
     128_329_680, 27_934_624, 119_477_664, 8_652_672, 21_236_096,
     47_718_016, 11_387_208,
 )))
-ENVIRONMENTS["chronos-small"] = "rage"
+ENVIRONMENTS["chronos-small"] = "gbds"
 PARAMETER_COUNTS["chronos-small"] = 46_154_240
 
 
@@ -73,7 +73,7 @@ def worker_command(student, manifest, out_dir, *, environments=None):
     environment = (environments or {}).get(student, ENVIRONMENTS[student])
     if "/" in environment:
         command = [environment]
-    elif student in ("chronos-tiny", "chronos-base", "chronos-small") and environment == "rage":
+    elif student in ("chronos-tiny", "chronos-base", "chronos-small") and environment == "gbds":
         command = [sys.executable]
     else:
         command = ["conda", "run", "--no-capture-output", "-n", environment, "python"]
@@ -160,7 +160,7 @@ def run_student_task(student, manifest_path, out_dir, *, engine=None):
     if engine is None:
         model_path = manifest.get("model_paths", {}).get(student)
         if student in ("chronos-tiny", "chronos-base", "chronos-small"):
-            from rage.engines import ChronosT5Config, ChronosT5Engine, DEFAULT_CHRONOS_T5_TINY, DEFAULT_CHRONOS_T5_SMALL, DEFAULT_CHRONOS_T5_BASE
+            from gbds.engines import ChronosT5Config, ChronosT5Engine, DEFAULT_CHRONOS_T5_TINY, DEFAULT_CHRONOS_T5_SMALL, DEFAULT_CHRONOS_T5_BASE
             default = {"chronos-tiny": DEFAULT_CHRONOS_T5_TINY, "chronos-small": DEFAULT_CHRONOS_T5_SMALL, "chronos-base": DEFAULT_CHRONOS_T5_BASE}[student]
             engine = ChronosT5Engine(ChronosT5Config(context_length=c, prediction_length=h,
                 model_path=model_path or default), device=manifest.get("device", "cuda"))

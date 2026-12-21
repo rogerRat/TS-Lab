@@ -13,11 +13,11 @@ import os
 import numpy as np
 import pyarrow.ipc as ipc
 
-from rage.core import TimeSeriesFragment
+from gbds.core import TimeSeriesFragment
 
-REFERENCE_ROOT = Path(os.environ.get("RAGE_REFERENCE_ROOT",
+REFERENCE_ROOT = Path(os.environ.get("GBDS_REFERENCE_ROOT",
     "data/ref/shard_dataset/profile-10b-segl512s512/fev"))
-SOURCE_LOAD = Path(os.environ.get("RAGE_SOURCE_LOAD",
+SOURCE_LOAD = Path(os.environ.get("GBDS_SOURCE_LOAD",
     "data/src/shard_dataset/profile-10b-segl512s512/load"))
 
 

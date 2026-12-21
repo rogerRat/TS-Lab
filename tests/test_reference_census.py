@@ -4,8 +4,8 @@ import json
 import numpy as np
 import pytest
 
-from rage.experiments.reference_geometry import summarize_trajectory, summarize_task, alignment_summary
-from rage.experiments.reference_census import safe_references, fragment_request, collect_references, inventory
+from gbds.experiments.reference_geometry import summarize_trajectory, summarize_task, alignment_summary
+from gbds.experiments.reference_census import safe_references, fragment_request, collect_references, inventory
 
 
 def summary(g, **kwargs):
@@ -79,8 +79,8 @@ def test_exact_alignment_matches_explicit_pairwise():
 
 
 def write_inputs(path, *, unsafe=False):
-    from rage.core import TimeSeriesFragment
-    from rage.experiments.development_inputs import save_fragments
+    from gbds.core import TimeSeriesFragment
+    from gbds.experiments.development_inputs import save_fragments
     f = TimeSeriesFragment(np.arange(14),entity_id='e',fragment_id=9)
     save_fragments(path/'task__reference.npz',[f])
     manifest = dict(dataset='task',full_reference_history=True, formal_exam_excluded_from_reference=True,
@@ -112,8 +112,8 @@ def test_manifest_cannot_claim_sampled_history(tmp_path):
 
 def test_all_window_cache_restart_and_crb_replay_without_bp(tmp_path):
     from assets.gradient.cache import GradientCache
-    from rage.execution import SelectionExecution
-    from rage.crb import CRBConfig
+    from gbds.execution import SelectionExecution
+    from gbds.crb import CRBConfig
     class Probe:
         device='cpu'
         execution=SelectionExecution(gradient_batch=3)
@@ -153,8 +153,8 @@ def test_inventory_deduplicates_but_rejects_conflicting_inputs(tmp_path):
 def test_oom_halves_batch_and_retries_only_missing(tmp_path):
     import torch
     from assets.gradient.cache import GradientCache
-    from rage.execution import SelectionExecution
-    from rage.experiments.reference_census import prepare_with_oom
+    from gbds.execution import SelectionExecution
+    from gbds.experiments.reference_census import prepare_with_oom
     class Probe:
         device='cpu';execution=SelectionExecution(gradient_batch=8)
         config=SimpleNamespace(projection_dimension=2,projection_seed=1)
@@ -173,7 +173,7 @@ def test_oom_halves_batch_and_retries_only_missing(tmp_path):
 
 
 def test_native_probe_check_rejects_batch_mean_as_independent_gradients():
-    from rage.experiments.reference_census import validate_probe
+    from gbds.experiments.reference_census import validate_probe
     class BadProbe:
         def batch_gradient_sketch(self,windows):
             return windows.mean(1),np.tile(windows.mean(0),(len(windows),1))

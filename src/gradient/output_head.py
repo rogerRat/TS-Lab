@@ -104,7 +104,7 @@ class OutputHeadGradientProbe:
         return self.projector.project(gradients).detach().float().cpu().numpy()
 
     def _chronos_batch(self, values):
-        from rage.engines import per_sample_cross_entropy
+        from gbds.engines import per_sample_cross_entropy
 
         tensors = self.base.batch_tensors(values)
         holder = {}

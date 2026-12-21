@@ -10,7 +10,7 @@ import numpy as np
 
 from configs.logger import configure_logger, format_duration
 from configs.paths import output_path
-from rage.static_selection import selection_size, select_round_robin, select_topk
+from gbds.static_selection import selection_size, select_round_robin, select_topk
 
 
 def main(argv=None) -> int:
@@ -24,7 +24,7 @@ def main(argv=None) -> int:
     parser.add_argument("--score-key", default="scores")
     parser.add_argument("--group-key", default="groups")
     args = parser.parse_args(argv)
-    log = configure_logger("rage.select_static", "selection", "select_static", "SELECT")
+    log = configure_logger("gbds.select_static", "selection", "select_static", "SELECT")
     started = time.monotonic()
     source = np.load(args.input, allow_pickle=False)
     if "windows" not in source or "ids" not in source:

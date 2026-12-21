@@ -27,7 +27,7 @@ from evaluate.schemas import EvaluationRunConfig, resolve_public_class
 
 LOGGER = logging.getLogger("evaluate")
 UTC8 = timezone(timedelta(hours=8))
-from configs.paths import PROJECT_ROOT
+from configs.paths import PROJECT_ROOT, checkpoint_manifest_path
 DEFAULT_TASK_FILE = PROJECT_ROOT / "configs" / "eval" / "fev" / "default.yaml"
 DEFAULT_LOCK_FILE = PROJECT_ROOT / "requ" / "third_parties" / "bench" / "fev.lock"
 RQ3_METRICS = ("SQL", "MASE", "WAPE", "WQL", "MAE", "MSE")
@@ -405,7 +405,7 @@ def _parse_fev_bench_config(value: Mapping[str, Any], base: Path) -> tuple[Path,
 
 def _warn_reference_task_mismatch(checkpoint: Path, selected_task_indices: Sequence[int]) -> None:
     """Emit an unmistakable non-blocking warning for reference/evaluation mismatches."""
-    manifest_path = checkpoint / "rage_checkpoint_manifest.json"
+    manifest_path = checkpoint_manifest_path(checkpoint)
     try:
         checkpoint_manifest = json.loads(manifest_path.read_text(encoding="ascii"))
     except (OSError, ValueError):

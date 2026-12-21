@@ -4,9 +4,9 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from rage.crb import CRBConfig,CRBEngine
-from rage.core import TimeSeriesFragment
-from rage.window_reconstruction import interpolate_window_gradients
+from gbds.crb import CRBConfig,CRBEngine
+from gbds.core import TimeSeriesFragment
+from gbds.window_reconstruction import interpolate_window_gradients
 from assets.gradient.variants import aggregate_retained
 from visualize.grad_reconst.reviewer_audit import save
 

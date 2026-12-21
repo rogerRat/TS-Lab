@@ -1,7 +1,7 @@
 import numpy as np
-from rage.core import TimeSeriesFragment
-from rage.experiments.arms import WindowIndex
-from rage.experiments.native_selection import full_pool_control
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.arms import WindowIndex
+from gbds.experiments.native_selection import full_pool_control
 
 
 def test_full_pool_retains_every_legal_start_without_crossing_trajectories():

@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 
 from .core import (
-    RAGEConfig,
+    GBDSConfig,
     AdaptiveInterval,
 )
 from .quadrature import QuadratureResult
@@ -39,7 +39,7 @@ class MovingBlockBootstrap:
     - Maintain time dependencies
     """
 
-    config: RAGEConfig
+    config: GBDSConfig
     rng: np.random.Generator = field(init=False)
 
     def __post_init__(self) -> None:
@@ -154,7 +154,7 @@ class ReferencePerturbationEngine:
     4. Preserve rare/important states via fragment weights
     """
 
-    config: RAGEConfig
+    config: GBDSConfig
     bootstrap: MovingBlockBootstrap = field(init=False)
 
     def __post_init__(self) -> None:

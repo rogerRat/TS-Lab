@@ -15,7 +15,7 @@ from .exceptions import ModelNotFoundError
 from .projection import ParameterHashProjector, TensorSketchProjector
 from .base import _FullModelProjector, IndependentGradientWorkers
 from gradient.count_sketch import add_count_sketch
-from rage.execution import SelectionExecution
+from gbds.execution import SelectionExecution
 
 
 DEFAULT_CHRONOS_T5_TINY = "cache/pretrained_models/amazon/chronos-t5-tiny/29d808298f1a62493e7b9a5e08529d0d930fa189"

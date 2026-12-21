@@ -198,7 +198,7 @@ def rage_marginal(reference_directions, source_directions, reference_counts,
                     torch.cuda.empty_cache()
 
     if gpu_sources is not None:
-        print(f"RAGE_MATCHING_BACKEND cuda refs={refs.shape[0]} sources={sources.shape[0]} "
+        print(f"GBDS_MATCHING_BACKEND cuda refs={refs.shape[0]} sources={sources.shape[0]} "
               f"dimension={sources.shape[1]} row_batch={row_batch}", flush=True)
         try:
             beta, audits = _gpu_reference_marginal(refs, gpu_sources, pi, m,
@@ -212,7 +212,7 @@ def rage_marginal(reference_directions, source_directions, reference_counts,
             gpu_sources = None
             torch.cuda.empty_cache()
 
-    print(f"RAGE_MATCHING_BACKEND cpu refs={refs.shape[0]} sources={sources.shape[0]} "
+    print(f"GBDS_MATCHING_BACKEND cpu refs={refs.shape[0]} sources={sources.shape[0]} "
           f"dimension={sources.shape[1]} row_batch={row_batch}", flush=True)
 
     def cpu_products(rows):

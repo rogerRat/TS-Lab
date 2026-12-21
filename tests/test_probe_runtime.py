@@ -6,10 +6,10 @@ import pandas as pd
 import pytest
 import torch
 
-from rage.core import TimeSeriesFragment
-from rage.experiments.development_inputs import save_fragments, load_fragments
-from rage.experiments.optimization import learning_rate_factor, optimizer_options
-from rage.experiments.train_eval import fine_tune
+from gbds.core import TimeSeriesFragment
+from gbds.experiments.development_inputs import save_fragments, load_fragments
+from gbds.experiments.optimization import learning_rate_factor, optimizer_options
+from gbds.experiments.train_eval import fine_tune
 
 
 def engine():
