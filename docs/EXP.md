@@ -1,5 +1,26 @@
 # 全局实验进度索引
 
+## gbds1225 独立实验批次
+
+| 批次（按首次启动时间） | 研究环节 | 启动 CST | 状态 | 已有产物 |
+| --- | --- | --- | --- | --- |
+| [gbds1225-check1/data-contract-v1](exp/gbds1225-check1/data-contract-v1/exp.md) | 原始窗口、评分公式与 T5 | 2026-12-25 23:47:37 | 已完成 | 候选 1,431,830，K=14,318，ref/tst 各 18,237，T5 20,000，跨库完整重复 327 对 |
+| [gbds1225-check2/chronos-adam-pairs-v1](exp/gbds1225-check2/chronos-adam-pairs-v1/exp.md) | 冻结 Adam 状态与原始梯度相似度 | 2026-12-25 23:49:27 | 试跑已完成 | 1,024 对；Adam / SGD 中位余弦 0.52217 / 0.00029 |
+| [gbds1225-rq1-1/random-indices-v1](exp/gbds1225-rq1-1/random-indices-v1/exp.md) | 1% 纯外部均匀随机选集 | 2026-12-25 23:50:02 | 选集已完成 | 3 份独立随机选集，各 14,318 窗 |
+| [gbds1225-rq3-4/random-overlap-controls-v1](exp/gbds1225-rq3-4/random-overlap-controls-v1/exp.md) | 滑窗 2×2 的随机两格 | 2026-12-25 23:50:03 | 选集已完成 | 同为 14,318 窗，普通/去重相邻重叠 1,117 / 0 |
+| [gbds1225-rq1-1/chronos-zero-shot-v1](exp/gbds1225-rq1-1/chronos-zero-shot-v1/exp.md) | Chronos-2 初次双域零样本 | 2026-12-25 23:50:49 | 历史试跑 | 32/32；13 分位 Loss，仅用于追溯 |
+| [gbds1225-check1/chronos-projection-20k-v1](exp/gbds1225-check1/chronos-projection-20k-v1/exp.md) | Chronos-2 完整 FP32 梯度与 4,096 维排序 | 2026-12-25 23:52:07 | 已完成 | BF16 投影 Spearman 0.927679，Top-1% 留存率 76.78% |
+| [gbds1225-rq1-1/chronos-zero-shot-v2](exp/gbds1225-rq1-1/chronos-zero-shot-v2/exp.md) | Chronos-2 九分位双域零样本 | 2026-12-25 23:53:04 | 历史试跑 | 32/32；旧口径九分位 Loss 已归档 |
+| [gbds1225-check1/exact-containment-v1](exp/gbds1225-check1/exact-containment-v1/exp.md) | T4 双向精确包含 | 2026-12-25 23:55:08 | 已完成 | 候选与下游双向均 0 对 |
+| [gbds1225-rq1-1/chronos-zero-shot-v3](exp/gbds1225-rq1-1/chronos-zero-shot-v3/exp.md) | Chronos-2 原生 13 分位 Loss 双域基线 | 2026-12-25 23:56:30 | 已完成 | 32/32，ref/tst 各 18,237 窗 |
+| [gbds1225-t1/moirai-history-grid-v1](exp/gbds1225-t1/moirai-history-grid-v1/exp.md) | Moirai T1 历史试跑 | 2026-12-25 23:57:51 | 部分成功 | 4/8 通过，4 格挂载失败 |
+| [gbds1225-t1/moirai-history-grid-v2](exp/gbds1225-t1/moirai-history-grid-v2/exp.md) | Moirai T1 修正后历史试跑 | 2026-12-25 23:59:24 | 已完成 | 8/8 通过，正式参数待冻结 |
+| [gbds1225-rq1-1/chronos-sgd-warmup-smoke-v1](exp/gbds1225-rq1-1/chronos-sgd-warmup-smoke-v1/exp.md) | Chronos-2 SGD 热身冒烟 | 2026-12-26 00:00:09 | 已完成 | 2 步，0/1/2 检查点 |
+| [gbds1225-rq1-1/chronos-sgd-warmup-v1](exp/gbds1225-rq1-1/chronos-sgd-warmup-v1/exp.md) | Chronos-2 独立纯 SGD 热身 | 2026-12-26 00:00:35 | 运行中 | 已启动，正式指标待产出 |
+
+逻辑顺序为 Check-1 数据与投影 → Check-2 梯度诊断 → RQ1.1 有效性基线 → RQ3.4 滑窗对照。
+双模型正式主表待新 SGD 热身、正式梯度缓存、双模型补充审计、T1 参数冻结、T3 与 T4 元数据和分组。RQ2 与 RQ3 的 LETS 格暂无训练结果。
+
 ## LESS-LoRA 长热身与原生 Loss 验证
 
 | 批次 | 方法 | 队列顺序 | 状态 | 正式结果 |

@@ -33,6 +33,7 @@ OUTPUT_ROOTS = {
     "reference_shard": REFERENCE_SHARD_DATA,
     "train": TRAIN_OUTPUTS,
     "grad_cache": PROJECT_ROOT / "outputs" / "grad_cache",
+    "gbds1225": PROJECT_ROOT / "outputs" / "gbds1225",
     "lead-method-search": PROJECT_ROOT / "outputs" / "lead-method-search",
     "lead-v0-gradient-alignment": PROJECT_ROOT / "outputs" / "lead-v0-gradient-alignment",
     "eval": EVAL_OUTPUTS,

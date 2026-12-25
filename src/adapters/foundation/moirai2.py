@@ -41,7 +41,7 @@ class Moirai2Adapter(FoundationModelAdapter):
         if math.ceil(context_length / patch) + math.ceil(prediction_length / patch) > model.max_seq_len:
             raise ValueError("Moirai token sequence exceeds the checkpoint limit")
 
-    def forecast(self, contexts: np.ndarray, *, prediction_length: int) -> np.ndarray:
+    def forecast_quantiles(self, contexts: np.ndarray, *, prediction_length: int):
         import torch
         values = as_finite_batch(contexts, name="contexts")
         self._validate_geometry(values.shape[1], prediction_length)
@@ -53,9 +53,12 @@ class Moirai2Adapter(FoundationModelAdapter):
                 past_observed_target=torch.ones_like(past, dtype=torch.bool),
                 past_is_pad=torch.zeros(past.shape[:2], dtype=torch.bool, device=past.device),
             )
-        levels = self.load().quantile_levels
-        median = min(range(len(levels)), key=lambda index: abs(levels[index] - 0.5))
-        return output[:, median, :prediction_length].detach().float().cpu().numpy()
+        return (output[:, :, :prediction_length].detach().float().cpu().numpy(),
+                np.asarray(self.load().quantile_levels, dtype=np.float32))
+
+    def forecast(self, contexts: np.ndarray, *, prediction_length: int) -> np.ndarray:
+        values, levels = self.forecast_quantiles(contexts, prediction_length=prediction_length)
+        return values[:, np.abs(levels - 0.5).argmin()]
 
     def per_window_losses(self, windows: np.ndarray, *, context_length: int,
                           prediction_length: int):
@@ -63,6 +66,7 @@ class Moirai2Adapter(FoundationModelAdapter):
         context, future = split_static_windows(
             windows, context_length=context_length,
             prediction_length=prediction_length,
+            allow_left_padding=True,
         )
         self._validate_geometry(context_length, prediction_length)
         model = self.load()
@@ -71,10 +75,11 @@ class Moirai2Adapter(FoundationModelAdapter):
         model.train(was_training)
         past = torch.as_tensor(context[:, :, None], dtype=torch.float32, device=_device(self.device))
         target = torch.as_tensor(future[:, :, None], dtype=torch.float32, device=_device(self.device))
+        observed_past = ~torch.isnan(past)
         converted = wrapper._convert(
-            model.patch_size, past,
-            torch.ones_like(past, dtype=torch.bool),
-            torch.zeros(past.shape[:2], dtype=torch.bool, device=past.device),
+            model.patch_size, torch.where(observed_past, past, 0.0),
+            observed_past,
+            ~observed_past.squeeze(-1),
             future_target=target,
             future_observed_target=torch.ones_like(target, dtype=torch.bool),
         )

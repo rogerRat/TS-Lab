@@ -96,6 +96,7 @@ class ChronosFamilyAdapter(FoundationModelAdapter):
         context, future = split_static_windows(
             windows, context_length=context_length,
             prediction_length=prediction_length,
+            allow_left_padding=self.spec.family == "chronos2",
         )
         if context_length > self.spec.max_context:
             raise ValueError("context exceeds the model contract")
@@ -132,7 +133,8 @@ class ChronosFamilyAdapter(FoundationModelAdapter):
         import torch
 
         context, future = split_static_windows(
-            windows, context_length=context_length, prediction_length=prediction_length)
+            windows, context_length=context_length, prediction_length=prediction_length,
+            allow_left_padding=self.spec.family == "chronos2")
         model = self.load()
         context_tensor, future_tensor = self._tensor(context), self._tensor(future)
         patch_size = model.chronos_config.output_patch_size
@@ -160,6 +162,7 @@ class ChronosFamilyAdapter(FoundationModelAdapter):
         context, future = split_static_windows(
             windows, context_length=context_length,
             prediction_length=prediction_length,
+            allow_left_padding=self.spec.family == "chronos2",
         )
         if self.spec.family == "chronos_bolt" and prediction_length > 64:
             raise ValueError("Chronos-Bolt training horizon cannot exceed 64")

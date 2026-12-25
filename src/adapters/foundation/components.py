@@ -19,15 +19,28 @@ def split_static_windows(
     *,
     context_length: int,
     prediction_length: int,
+    allow_left_padding: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Split materialized GBDS windows without resampling or normalization."""
-    values = as_finite_batch(windows, name="windows")
+    if allow_left_padding:
+        values = np.asarray(windows, dtype=np.float32)
+        if values.ndim != 2 or not len(values):
+            raise ValueError("windows must have shape [batch, time]")
+    else:
+        values = as_finite_batch(windows, name="windows")
     if context_length <= 0 or prediction_length <= 0:
         raise ValueError("context_length and prediction_length must be positive")
     expected = context_length + prediction_length
     if values.shape[1] != expected:
         raise ValueError("window length is %d, expected %d" % (values.shape[1], expected))
-    return values[:, :context_length], values[:, context_length:]
+    context, target = values[:, :context_length], values[:, context_length:]
+    if allow_left_padding:
+        missing = np.isnan(context)
+        if (np.isinf(context).any() or not np.isfinite(context[:, -1]).all()
+                or (missing[:, 1:] & ~missing[:, :-1]).any()
+                or not np.isfinite(target).all()):
+            raise ValueError("Expected leading NaNs only and a finite target")
+    return context, target
 
 
 def median_forecast(samples: np.ndarray, *, prediction_length: int) -> np.ndarray:

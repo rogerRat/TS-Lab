@@ -1,0 +1,29 @@
+model: chronos-2-small
+model_revision: ddec01313e50b6bc58ebaa92ede81bc24a3d9f9a
+context: 1024
+horizon: 64
+reference_stride: 64
+source_stride: 128
+seasonality: 96
+complete_source_windows: 1430533
+history_windows: 148479
+test_windows: 18237
+selection_percent: 1
+eval_ref_seed: 0
+projection_dimension: 4096
+projection_seed: 0
+warmup_seed: 0
+training_seeds: [0, 1, 2]
+warmup_checkpoints: [0, 100, 500, 4000, 6000]
+training_steps: 1000
+learning_rate: 0.02
+batch_size: 32
+micro_batch_size: 8
+gradient_batch: 8
+evaluation_batch: 32
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0
+  target_modules: [self_attention.q, self_attention.k, self_attention.v, self_attention.o, mlp.wi, mlp.wo]
+native_loss_quantiles: [0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99]
