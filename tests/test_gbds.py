@@ -1,4 +1,4 @@
-"""Tests for the RAGE package (core, quadrature, perturbation, selection, pipeline)."""
+"""Tests for the LEAD package (core, quadrature, perturbation, selection, pipeline)."""
 
 from __future__ import annotations
 
@@ -130,7 +130,7 @@ def small_config(**overrides) -> GBDSConfig:
 # Core
 # ---------------------------------------------------------------------------
 
-class TestGBDSConfig:
+class TestRAGEConfig:
     def test_window_length(self) -> None:
         config = small_config()
         assert config.window_length == config.context_length + config.prediction_length
@@ -609,7 +609,7 @@ class TestStableRankingSelector:
 # Pipeline
 # ---------------------------------------------------------------------------
 
-class TestGBDSPipeline:
+class TestRAGEPipeline:
     def test_end_to_end_run(self) -> None:
         config = small_config(
             context_length=32, prediction_length=8, projection_dimension=8,

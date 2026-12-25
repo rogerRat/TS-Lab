@@ -115,7 +115,7 @@ def test_future_labels_cannot_change_forecasts_and_tokenizer_decodes_bins():
 
 def test_checkpoint_report_retains_all_epochs(tmp_path):
     (tmp_path/'cells').mkdir()
-    cell={'dataset':'ETT_1H','arm':'rage','seed':0,'n_windows':4096,'checkpoints':[
+    cell={'dataset':'ETT_1H','arm':'lead','seed':0,'n_windows':4096,'checkpoints':[
         {'epoch':e,'step':e*128,'checkpoint':f'epoch-{e}.pt',
          'metrics':{'mase':1/e,'sql':2/e,'mae':3/e}} for e in range(1,5)]}
     (tmp_path/'cells'/'cell.json').write_text(json.dumps(cell))

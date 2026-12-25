@@ -20,5 +20,5 @@ def test_global_dedup_marks_duplicate_without_rewriting_load_bins(tmp_path: Path
     assert dedup["source/z/subset/z"]["dropped"]
     assert dedup["source/z/subset/z"]["drop_reason"] == "duplication"
     assert not dedup["source/a/subset/a"]["dropped"]
-    # RAGE consumes the load shards directly; no feature or catalog stage.
+    # LEAD consumes the load shards directly; no feature or catalog stage.
     assert not (bundle / "feature").exists()

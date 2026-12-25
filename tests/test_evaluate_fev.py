@@ -84,7 +84,7 @@ class EvaluateFEVTest(unittest.TestCase):
 
         checkpoint = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: shutil.rmtree(checkpoint))
-        (checkpoint / "rage_checkpoint_manifest.json").write_text(
+        (checkpoint / "lead_checkpoint_manifest.json").write_text(
             json.dumps({"reference_task_record": {"benchmark": "fev", "task_indices": [13]}}),
             encoding="ascii",
         )
@@ -102,7 +102,7 @@ class EvaluateFEVTest(unittest.TestCase):
 
         checkpoint = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: shutil.rmtree(checkpoint))
-        (checkpoint / "rage_checkpoint_manifest.json").write_text(
+        (checkpoint / "lead_checkpoint_manifest.json").write_text(
             json.dumps({"reference_task_record": None}),
             encoding="ascii",
         )

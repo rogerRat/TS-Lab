@@ -100,8 +100,8 @@ def prepare_gradients(names, engine, *, run_dir, reference_fragments, pool, inde
                 required[request.dataset].update(map(tuple, request.ids.tolist()))
             prepared.method_costs['less'] = end_cost(less_before,
                 len(required['source']), len(required[reference_dataset]))
-        if any(name in names for name in ("rage", "rage_traj", "rage_uniform")):
-            rage_before = begin_cost()
+        if any(name in names for name in ("lead", "lead_traj", "lead_uniform")):
+            lead_before = begin_cost()
             trajectory_assets = dict(trajectories=[], counts=[])
             prepared.source_blocks, prepared.source_counters = compute_pool_blocks(
                 pool, index, config=crb_config, gradient_computer=FragmentGradients(cache, "source"),
@@ -121,11 +121,11 @@ def prepare_gradients(names, engine, *, run_dir, reference_fragments, pool, inde
             prepared.source_trajectory_counts = trajectory_assets['counts']
             prepared.reference_trajectories = [a for r in prepared.reference_results
                 if (a := aggregate_anchors(r, expected_count=sum(ref_cfg.budgets(len(r.valid_starts))))) is not None]
-            prepared.method_costs['rage'] = end_cost(rage_before, prepared.source_counters['gradients'],
+            prepared.method_costs['lead'] = end_cost(lead_before, prepared.source_counters['gradients'],
                 sum(r.computed_gradients for r in prepared.reference_results))
-            prepared.method_costs['rage_traj'] = dict(prepared.method_costs['rage'],
-                preparation_scope='shared_complete_RAGE_preparation_including_compact_aggregation')
-            if 'rage_uniform' in names:
+            prepared.method_costs['lead_traj'] = dict(prepared.method_costs['lead'],
+                preparation_scope='shared_complete_LEAD_preparation_including_compact_aggregation')
+            if 'lead_uniform' in names:
                 uniform_before = begin_cost()
 
                 uniform_config = replace(ref_cfg, error_placement='uniform')
@@ -144,7 +144,7 @@ def prepare_gradients(names, engine, *, run_dir, reference_fragments, pool, inde
                     uniform.source_trajectory_counts,
                     [trajectory_counts(r) for r in prepared.reference_results],
                     [trajectory_counts(r) for r in uniform.reference_results])
-                prepared.method_costs['rage_uniform'] = end_cost(uniform_before,
+                prepared.method_costs['lead_uniform'] = end_cost(uniform_before,
                     uniform.source_counters['gradients'], sum(r.computed_gradients for r in uniform.reference_results))
         cache.freeze()
         return prepared

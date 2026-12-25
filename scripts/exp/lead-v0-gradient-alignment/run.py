@@ -1,9 +1,15 @@
 """Run the LEAD v0 TIME gradient-alignment experiment on one CUDA device."""
 import argparse
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import fcntl
 from dataclasses import replace
 import json
+import multiprocessing as mp
+from multiprocessing.connection import wait
+import os
+import signal
 from importlib.metadata import version
 from pathlib import Path
 import sys
@@ -17,21 +23,25 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
-from adapters.foundation import build_adapter
-from adapters.foundation.eval.common import predict_quantiles
 from configs.logger import configure_logger, format_duration
 from configs.paths import config_file, output_path, project_path
+from adapters.foundation import build_adapter
+from adapters.foundation.eval.common import predict_quantiles
 from gradient.new_foundation import ChronosFamilyGradientEngine
 from gbds.experiments.students import adapter_engine
 from gbds.experiments.resampling import FixedSubsetWindows
 from gbds.experiments.train_eval import TrainingRecipe, fine_tune
 
-from data import read_source, read_time
+from data import CombinedPool, read_source, read_time
 from scoring import linear_top_rows, ranked_prefix, round_robin, unit_rows
 
 
-ARMS = ("rand", "full", "hist", "oracle", "reft", "tstt")
-COMPARISONS = (("hist", "rand"), ("oracle", "hist"), ("oracle", "rand"))
+COMBINED_ARMS = ("reft+hist-slct", "reft+tst-slct")
+TRAINING_ARMS = ("rand", "full", "hist-slct", "tst-slct", "reft", "tstt", *COMBINED_ARMS)
+ARMS = (*TRAINING_ARMS, "zero-shot")
+COMPARISONS = (("hist-slct", "rand"), ("tst-slct", "hist-slct"), ("tst-slct", "rand"),
+               ("reft+hist-slct", "hist-slct"), ("reft+hist-slct", "reft"),
+               ("reft+tst-slct", "tst-slct"), ("reft+tst-slct", "reft"))
 
 
 def write_json(path, payload):
@@ -54,8 +64,8 @@ def stage(logger, name):
         logger.info("stage=end name=%s elapsed=%s", name, format_duration(time.monotonic() - started))
 
 
-def open_model(config, checkpoint=None):
-    adapter = build_adapter(config["model"], device="cuda")
+def open_model(config, checkpoint=None, *, device="cuda"):
+    adapter = build_adapter(config["model"], device=device)
     if adapter.spec.revision != config["model_revision"]:
         raise ValueError("Unexpected Chronos-2 public revision")
     if checkpoint is None:
@@ -73,9 +83,13 @@ def open_model(config, checkpoint=None):
 
 
 class TrackedPool(FixedSubsetWindows):
-    def __init__(self, pool):
+    def __init__(self, pool, history_batch_size=None):
+        if history_batch_size is not None and not isinstance(pool, CombinedPool):
+            raise ValueError("Fixed history sampling requires a combined pool")
         self.pool = pool
+        self.history_batch_size = history_batch_size
         self.seen = np.zeros(len(pool), dtype=bool)
+        self.component_draws = dict(history=0, selected_source=0)
 
     def __len__(self):
         return len(self.pool)
@@ -84,19 +98,36 @@ class TrackedPool(FixedSubsetWindows):
         return self.pool[rows]
 
     def sample_indices(self, rng, count):
-        rows = rng.integers(0, len(self), size=count)
+        if self.history_batch_size is None:
+            rows = rng.integers(0, len(self), size=count)
+        else:
+            history_count = self.history_batch_size
+            if not 0 < history_count < count:
+                raise ValueError("Both mixture components must be present in each batch")
+            boundary = len(self.pool.history)
+            rows = np.concatenate((
+                rng.integers(0, boundary, size=history_count),
+                rng.integers(boundary, len(self), size=count - history_count),
+            ))
+            rng.shuffle(rows)
         self.seen[rows] = True
+        if isinstance(self.pool, CombinedPool):
+            history_count = int((rows < len(self.pool.history)).sum())
+            self.component_draws["history"] += history_count
+            self.component_draws["selected_source"] += count - history_count
         return rows
 
 
-def train(pool, destination, config, steps, seed, logger):
+def train(pool, destination, config, steps, seed, logger, *,
+          output_category="lead-v0-gradient-alignment", history_batch_size=None):
+    destination = output_path(output_category, destination)
     if (destination / ".complete").is_file():
         return destination / "checkpoint"
     if destination.exists():
         raise FileExistsError(destination)
     pending = Path(tempfile.mkdtemp(prefix=destination.name + ".partial-", dir=destination.parent))
     _, engine = open_model(config)
-    tracker = TrackedPool(pool)
+    tracker = TrackedPool(pool, history_batch_size)
     batch = config["batch_size"]
     exposures = steps * batch / len(pool)
     recipe = TrainingRecipe(
@@ -122,7 +153,8 @@ def train(pool, destination, config, steps, seed, logger):
     write_json(pending / "training.json", dict(
         result, seed=seed, pool_windows=len(pool), unique_slots=int(tracker.seen.sum()),
         initial_revision=config["model_revision"], parameter_dtype="bfloat16",
-        optimizer=recipe.as_dict()))
+        optimizer=recipe.as_dict(), pool_composition=getattr(pool, "metadata", None),
+        component_draws=tracker.component_draws if isinstance(pool, CombinedPool) else None))
     complete(pending)
     pending.rename(destination)
     return destination / "checkpoint"
@@ -133,11 +165,26 @@ def make_probe(config, checkpoint):
     return ChronosFamilyGradientEngine(
         engine, model_key=str(checkpoint), projection_dimension=config["projection_dimension"],
         projection_seed=config["projection_seed"],
+        normalized_loss=config.get("normalized_gradient_loss", False),
     )
 
 
 def sketch_rows(pool, probe, rows, config):
-    losses, sketches = probe.batch_gradient_sketch(pool[rows], batch_size=config["gradient_batch"])
+    if config.get("normalized_gradient_loss"):
+        losses, sketches = [], []
+        size = config["gradient_batch"]
+        for start in range(0, len(rows), size):
+            values = pool[rows[start:start + size]]
+            norms = np.empty(len(values), dtype=np.float32)
+            loss, sketch = probe._batched_gradient_sketch(values, raw_norms=norms)
+            if not np.isfinite(norms).all():
+                raise ValueError("Nonfinite raw gradient norm")
+            sketch[norms <= config["min_raw_gradient_norm"]] = 0
+            losses.append(loss)
+            sketches.append(sketch)
+        losses, sketches = np.concatenate(losses), np.concatenate(sketches)
+    else:
+        losses, sketches = probe.batch_gradient_sketch(pool[rows], batch_size=config["gradient_batch"])
     if (sketches.shape != (len(rows), config["projection_dimension"])
             or sketches.dtype != np.float32 or not np.isfinite(sketches).all()
             or not np.isfinite(losses).all()):
@@ -151,36 +198,101 @@ def shard_slices(pool, config):
         yield start, min(start + size, len(pool))
 
 
-def source_sketches(pool, probe, destination, config, logger):
+def source_sketches(pool, probe, destination, config, logger, *, assigned=None, checkpoint=None):
     destination.mkdir(exist_ok=True)
     started = time.monotonic()
-    computed = 0
-    for start, end in shard_slices(pool, config):
+    model_path = str(checkpoint) if probe is None else probe.config.model_path
+    computed = reused = 0
+    slices = list(shard_slices(pool, config)) if assigned is None else assigned
+    total = sum(end - start for start, end in slices)
+    for start, end in slices:
         path = destination / ("%08d.npz" % start)
         if path.exists():
             with np.load(path, allow_pickle=False) as block:
                 if (not np.array_equal(block["ids"], pool.ids[start:end])
-                        or str(block["checkpoint"]) != probe.config.model_path
+                        or str(block["checkpoint"]) != model_path
                         or int(block["projection_seed"]) != config["projection_seed"]
                         or block["sketches"].shape != (end - start, config["projection_dimension"])
                         or block["sketches"].dtype != np.float32):
                     raise ValueError("Source sketch shard contract changed")
+            reused += end - start
             continue
+        if probe is None:
+            raise FileNotFoundError(path)
         sketches = np.empty((end - start, config["projection_dimension"]), dtype=np.float32)
         for first in range(start, end, 128):
             last = min(first + 128, end)
             sketches[first - start:last - start] = sketch_rows(
                 pool, probe, np.arange(first, last), config)
             computed += last - first
-            if computed % 128 == 0 or last == len(pool):
-                eta = (time.monotonic() - started) * (len(pool) - last) / computed
-                logger.info("stage=source-gradients rows=%d/%d eta=%s", last, len(pool),
-                            format_duration(eta))
+            if computed % 128 == 0 or last == end:
+                elapsed = time.monotonic() - started
+                rate = computed / elapsed
+                logger.info("stage=source-gradients row_end=%d computed=%d assigned=%d rate=%.2f windows/s eta=%s",
+                            last, computed, total, rate, format_duration((total - reused - computed) / rate))
         with path.with_suffix(".partial").open("wb") as stream:
             np.savez(stream, sketches=sketches, ids=pool.ids[start:end],
-                     checkpoint=probe.config.model_path, projection_seed=config["projection_seed"])
+                     checkpoint=model_path, projection_seed=config["projection_seed"])
         path.with_suffix(".partial").replace(path)
-    complete(destination)
+    if assigned is None:
+        complete(destination)
+
+
+def source_worker(config, checkpoint, destination, assigned, rank):
+    torch.set_num_threads(1)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.set_float32_matmul_precision("highest")
+    group = "lead-method-search" if config.get("normalized_gradient_loss") else "lead-v0-gradient-alignment"
+    logger = configure_logger("lead", group, "source-worker-%d" % rank, "LEAD")
+    with stage(logger, "source-worker-%d" % rank):
+        pool, _ = read_source(project_path(config["source"]), config)
+        probe = make_probe(config, checkpoint)
+        source_sketches(pool, probe, destination, config, logger, assigned=assigned)
+
+
+def run_workers(target, arguments):
+    ctx = mp.get_context("spawn")
+    active = {}
+    previous = signal.getsignal(signal.SIGTERM)
+
+    def interrupt(_signum, _frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        for rank, args in enumerate(arguments):
+            process = ctx.Process(target=target, name="%s-%d" % (target.__name__, rank), args=args)
+            process.start()
+            active[process.sentinel] = process
+        while active:
+            for completed in wait(list(active)):
+                process = active.pop(completed)
+                process.join()
+                if process.exitcode != 0:
+                    raise RuntimeError("%s failed with exit code %d" % (process.name, process.exitcode))
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+        for process in active.values():
+            if process.is_alive():
+                os.kill(process.pid, signal.SIGINT)
+        for process in active.values():
+            process.join()
+
+
+def parallel_source_sketches(source, checkpoint, destination, config, processes, logger):
+    destination.mkdir(exist_ok=True)
+    slices = list(shard_slices(source, config))
+    pending = [(start, end) for start, end in slices
+               if not (destination / ("%08d.npz" % start)).exists()]
+    if pending:
+        count = min(processes, len(pending))
+        logger.info("stage=source-parallel workers=%d pending_shards=%d reused_shards=%d",
+                    count, len(pending), len(slices) - len(pending))
+        run_workers(source_worker, [
+            (config, checkpoint, destination, pending[rank::count], rank) for rank in range(count)
+        ])
+    # Validate every persisted shard before publishing the source complete marker.
+    source_sketches(source, None, destination, config, logger, checkpoint=checkpoint)
 
 
 def iter_source_sketches(pool, destination, config):
@@ -191,6 +303,14 @@ def iter_source_sketches(pool, destination, config):
 
 def evaluate(pool, scales, checkpoint, config, logger):
     adapter, _ = open_model(config, checkpoint)
+
+    def predict_batch(_rows, contexts, levels):
+        return predict_quantiles(adapter, contexts, config["horizon"], levels)
+
+    return evaluate_with_predictions(pool, scales, config, logger, predict_batch)
+
+
+def evaluate_with_predictions(pool, scales, config, logger, predict_batch):
     levels = np.arange(1, 10, dtype=np.float64) / 10
     context = config["context"]
     batch = config["evaluation_batch"]
@@ -201,8 +321,7 @@ def evaluate(pool, scales, checkpoint, config, logger):
         rows = np.arange(first, min(first + batch, len(pool)))
         windows = pool[rows]
         labels = windows[:, context:].astype(np.float64)
-        predictions = predict_quantiles(adapter, windows[:, :context], config["horizon"],
-                                        levels.tolist()).astype(np.float64)
+        predictions = predict_batch(rows, windows[:, :context], levels.tolist()).astype(np.float64)
         errors = np.abs(predictions[:, 4] - labels).mean(axis=1)
         series = pool.ids[rows, 0]
         np.add.at(sums, series, errors)
@@ -221,11 +340,29 @@ def evaluate(pool, scales, checkpoint, config, logger):
     return result
 
 
+
+def zero_shot(test, scales, destination, config, logger):
+    """Evaluate the pinned public checkpoint once, independently of training seeds."""
+    destination = output_path("lead-v0-gradient-alignment", destination)
+    if not destination.is_file():
+        with stage(logger, "zero-shot"):
+            scores = evaluate(test, scales, None, config, logger)
+            scores.update(test_informed=False, training=None,
+                          model_revision=config["model_revision"], arm="zero-shot")
+            write_json(destination, scores)
+            marker = destination.parent / "zero-shot"
+            marker.mkdir(exist_ok=True)
+            complete(marker)
+    return json.loads(destination.read_text())
+
+
 def summarize(cells):
     result = {}
     for task, task_cells in cells.items():
         comparisons = {}
         for left, right in COMPARISONS:
+            if any(left not in arms or right not in arms for arms in task_cells.values()):
+                continue
             differences = {}
             for seed, arms in task_cells.items():
                 a, b = arms[left]["mase"], arms[right]["mase"]
@@ -240,7 +377,7 @@ def summarize(cells):
     return result
 
 
-def source_directions(source, directory, config):
+def source_directions(source, directory, config, *, logger=None):
     """Normalize the common source once and keep it resident for both references."""
     shape = (len(source), config["projection_dimension"])
     free_bytes, _ = torch.cuda.mem_get_info()
@@ -248,21 +385,20 @@ def source_directions(source, directory, config):
     vectors = torch.empty(shape, dtype=torch.float32, device=device)
     valid = np.empty(len(source), dtype=bool)
     position = 0
+    started = time.monotonic()
     for sketches in iter_source_sketches(source, directory, config):
         rows, mask = unit_rows(sketches)
         end = position + len(rows)
         vectors[position:end].copy_(torch.from_numpy(rows))
         valid[position:end] = mask
         position = end
+        if logger is not None and (end == len(source) or end % (config["shard_rows"] * 16) == 0):
+            eta = (time.monotonic() - started) * (len(source) - end) / end
+            logger.info("stage=source-directions rows=%d/%d eta=%s", end, len(source), format_duration(eta))
     return vectors, valid
 
 
-def select(pool, source, rr_source, source_dir, probe, destination, config, logger, selector):
-    if (destination / ".complete").is_file():
-        return np.load(destination / "selected.npy")
-    if destination.exists():
-        raise FileExistsError(destination)
-    pending = Path(tempfile.mkdtemp(prefix=destination.name + ".partial-", dir=destination.parent))
+def reference_directions(pool, probe, config, logger):
     blocks, reference_ids = [], []
     for start in range(0, len(pool), 128):
         rows = np.arange(start, min(start + 128, len(pool)))
@@ -271,12 +407,26 @@ def select(pool, source, rr_source, source_dir, probe, destination, config, logg
         reference_ids.append(pool.ids[rows[valid]])
         if (start // 128) % 8 == 0:
             logger.info("stage=reference-gradients rows=%d/%d", start + len(rows), len(pool))
-    references = np.concatenate(blocks)
-    reference_ids = np.concatenate(reference_ids)
+    return np.concatenate(blocks), np.concatenate(reference_ids)
+
+
+def select(pool, source, rr_source, source_dir, probe, destination, config, logger, selector,
+           *, rank_workers=1, reference=None, absolute_similarity=False):
+    if absolute_similarity and selector != "rr":
+        raise ValueError("Absolute similarity requires round-robin selection")
+    if (destination / ".complete").is_file():
+        return np.load(destination / "selected.npy")
+    if destination.exists():
+        raise FileExistsError(destination)
+    pending = Path(tempfile.mkdtemp(prefix=destination.name + ".partial-", dir=destination.parent))
+    references, reference_ids = (reference_directions(pool, probe, config, logger)
+                                 if reference is None else reference)
     count = len(source) * config["selection_percent"] // 100
     if not len(references) or not count:
         raise ValueError("Insufficient valid gradients or selection budget")
-    if selector == "linear":
+    if selector == "linear" and rr_source is not None:
+        chosen, valid_count = resident_linear_top_rows(*rr_source, references, count)
+    elif selector == "linear":
         chosen, valid_count = linear_top_rows(
             iter_source_sketches(source, source_dir, config), references, count)
     else:
@@ -284,14 +434,17 @@ def select(pool, source, rr_source, source_dir, probe, destination, config, logg
         valid_count = int(source_valid.sum())
         if valid_count < count:
             raise ValueError("Insufficient valid source gradients for round-robin selection")
-        chosen = select_rr(references, source_vectors, source_valid, count, pending, logger)
+        chosen = select_rr(references, source_vectors, source_valid, count, pending, logger, rank_workers,
+                           absolute_similarity=absolute_similarity)
     np.save(pending / "selected.npy", chosen)
     np.save(pending / "source_window_ids.npy", source.ids[chosen])
     np.save(pending / "reference_window_ids.npy", reference_ids)
     write_json(pending / "selection.json", {
         "rule": ("mean-cosine-top-k" if selector == "linear"
+                 else "round-robin-absolute-cosine-without-replacement" if absolute_similarity
                  else "round-robin-cosine-without-replacement"),
         "selected": count,
+        "score_device": (str(rr_source[0].device) if rr_source is not None else "cpu"),
         "reference_windows": len(pool), "nonzero_reference_windows": len(references),
         "nonzero_source_windows": valid_count,
     })
@@ -300,19 +453,47 @@ def select(pool, source, rr_source, source_dir, probe, destination, config, logg
     return chosen
 
 
-def select_rr(references, source_vectors, source_valid, count, pending, logger):
-    # The first K entries are sufficient: fewer than K windows can already
-    # have been taken at any turn.
+def resident_linear_top_rows(source_vectors, source_valid, references, count):
+    count_valid = int(source_valid.sum())
+    if count_valid < count:
+        raise ValueError("Insufficient valid source gradients for linear selection")
+    centroid = torch.from_numpy(references.mean(axis=0, dtype=np.float32)).to(source_vectors.device)
+    scores = torch.mv(source_vectors, centroid).cpu().numpy()
+    scores[~source_valid] = -np.inf
+    return ranked_prefix(scores, count), count_valid
+
+
+def select_rr(references, source_vectors, source_valid, count, pending, logger, rank_workers=1,
+              *, absolute_similarity=False):
+    # Fewer than K source rows can already have been taken at any turn.
     device = source_vectors.device
     with tempfile.TemporaryFile(dir=pending) as scratch:
         rankings = np.memmap(scratch, mode="w+", dtype=np.int32, shape=(len(references), count))
-        for start in range(0, len(references), 64):
-            block = torch.from_numpy(references[start:start + 64]).to(device)
-            scores = (block @ source_vectors.T).cpu().numpy()
-            scores[:, ~source_valid] = -np.inf
-            for offset, row in enumerate(scores):
-                rankings[start + offset] = ranked_prefix(row, count)
-            logger.info("stage=rank reference_rows=%d/%d", start + len(block), len(references))
+
+        def rank_row(index, row):
+            rankings[index] = ranked_prefix(row, count)
+
+        def finish_batch(batch):
+            end, futures = batch
+            for future in futures:
+                future.result()
+            logger.info("stage=rank reference_rows=%d/%d", end, len(references))
+
+        pending_batches = deque()
+        with ThreadPoolExecutor(max_workers=rank_workers) as executor:
+            for start in range(0, len(references), 64):
+                block = torch.from_numpy(references[start:start + 64]).to(device)
+                scores = (block @ source_vectors.T).cpu().numpy()
+                if absolute_similarity:
+                    np.abs(scores, out=scores)
+                scores[:, ~source_valid] = -np.inf
+                futures = [executor.submit(rank_row, start + offset, row)
+                           for offset, row in enumerate(scores)]
+                pending_batches.append((start + len(block), futures))
+                if len(pending_batches) >= (2 if rank_workers > 1 else 1):
+                    finish_batch(pending_batches.popleft())
+            while pending_batches:
+                finish_batch(pending_batches.popleft())
         chosen = round_robin(rankings, len(source_valid), count)
         del rankings
     return chosen
@@ -375,7 +556,52 @@ def throughput(config, output, checkpoint, logger):
                 result["windows_per_second"], format_duration(result["source_gradient_eta_seconds"]))
 
 
-def run(config, mode, output, shared, logger, selector):
+def run_cell(arm, task, seed, pool, test, scales, output, config, steps, logger):
+    if arm == "zero-shot":
+        return zero_shot(test, scales, output / task / "zero-shot-metrics.json", config, logger)
+    task_dir = output / task
+    name = "%s-seed-%d" % (arm, seed)
+    metrics_path = task_dir / (name + "-metrics.json")
+    if not metrics_path.is_file():
+        parent = output if arm in ("rand", "full") else task_dir
+        destination = parent / name
+        with stage(logger, task + "/" + name + "/train"):
+            checkpoint = train(pool, destination, config, steps, seed, logger)
+        with stage(logger, task + "/" + name + "/rolling-eval"):
+            metrics = evaluate(test, scales, checkpoint, config, logger)
+        metrics.update(test_informed=arm in ("tst-slct", "reft+tst-slct", "tstt"),
+                       training=json.loads((destination / "training.json").read_text()))
+        write_json(metrics_path, metrics)
+    return json.loads(metrics_path.read_text())
+
+
+def training_worker(config, output, assignments, rank):
+    torch.set_num_threads(1)
+    torch.set_float32_matmul_precision("highest")
+    logger = configure_logger("lead", "lead-v0-gradient-alignment", "train-worker-%d" % rank, "LEAD")
+    source, _ = read_source(project_path(config["source"]), config)
+    datasets = {task: read_time(project_path(config["time_root"]), task, config)
+                for task in dict.fromkeys(task for _, task, _ in assignments)}
+    for arm, task, seed in assignments:
+        selected = np.load(output / task / (arm + "-selection") / "selected.npy")
+        _, test, scales, _ = datasets[task]
+        run_cell(arm, task, seed, source.subset(selected), test, scales,
+                 output, config, config["training_steps"], logger)
+
+
+def parallel_selected_training(config, output, datasets, seeds, processes, logger):
+    pending = [(arm, task, seed) for seed in seeds for task in datasets
+               for arm in ("hist-slct", "tst-slct")
+               if not (output / task / ("%s-seed-%d-metrics.json" % (arm, seed))).is_file()]
+    if pending:
+        count = min(processes, len(pending))
+        logger.info("stage=training-parallel workers=%d jobs=%d", count, len(pending))
+        run_workers(training_worker, [
+            (config, output, pending[rank::count], rank) for rank in range(count)
+        ])
+
+
+def run(config, mode, output, shared, logger, selector, gradient_processes, training_processes):
     with stage(logger, "prepare"):
         source, datasets = prepare(config, mode, output)
     seeds = [0] if mode == "smoke" else config["training_seeds"]
@@ -383,16 +609,25 @@ def run(config, mode, output, shared, logger, selector):
     training_steps = 2 if mode == "smoke" else config["training_steps"]
     with stage(logger, "warmup"):
         checkpoint = train(source, shared / "warmup", config, warmup_steps, config["warmup_seed"], logger)
-    probe = make_probe(config, checkpoint)
     source_dir = shared / "source_sketches"
     with stage(logger, "source-gradients"):
-        source_sketches(source, probe, source_dir, config, logger)
+        if (selector == "linear" and (shared / ".complete").is_file()
+                and (source_dir / ".complete").is_file()):
+            # RR finished using all shards under the same run contract.
+            probe = make_probe(config, checkpoint)
+            logger.info("stage=source-gradients reuse=completed-rr")
+        elif gradient_processes > 1 and mode == "formal":
+            parallel_source_sketches(source, checkpoint, source_dir, config, gradient_processes, logger)
+            probe = make_probe(config, checkpoint)
+        else:
+            probe = make_probe(config, checkpoint)
+            source_sketches(source, probe, source_dir, config, logger)
     rr_source = source_directions(source, source_dir, config) if selector == "rr" else None
     selections = {}
     for task, (history, test, _, _) in datasets.items():
         task_dir = output / task
         task_dir.mkdir(parents=True, exist_ok=True)
-        for arm, reference in (("hist", history), ("oracle", test)):
+        for arm, reference in (("hist-slct", history), ("tst-slct", test)):
             with stage(logger, task + "/" + arm + "/selection"):
                 selected = select(reference, source, rr_source, source_dir, probe,
                                   task_dir / (arm + "-selection"), config, logger, selector)
@@ -400,6 +635,8 @@ def run(config, mode, output, shared, logger, selector):
     del rr_source, probe
     torch.cuda.empty_cache()
 
+    if mode == "formal" and training_processes > 1:
+        parallel_selected_training(config, output, datasets, seeds, training_processes, logger)
     cells = {task: {} for task in datasets}
     count = len(source) * config["selection_percent"] // 100
     for seed in seeds:
@@ -408,22 +645,13 @@ def run(config, mode, output, shared, logger, selector):
         np.save(output / ("rand-seed-%d-ids.npy" % seed), random_pool.ids)
         for task, (history, test, scales, _) in datasets.items():
             task_dir = output / task
-            pools = (random_pool, source, selections[task, "hist"], selections[task, "oracle"], history, test)
+            pools = (random_pool, source, selections[task, "hist-slct"], selections[task, "tst-slct"], history, test,
+                     CombinedPool(history, selections[task, "hist-slct"]),
+                     CombinedPool(history, selections[task, "tst-slct"]), None)
             cells[task][seed] = {}
             for arm, pool in zip(ARMS, pools):
-                name = "%s-seed-%d" % (arm, seed)
-                parent = output if arm in ("rand", "full") else task_dir
-                destination = parent / name
-                with stage(logger, task + "/" + name + "/train"):
-                    checkpoint = train(pool, destination, config, training_steps, seed, logger)
-                metrics_path = task_dir / (name + "-metrics.json")
-                if not metrics_path.exists():
-                    with stage(logger, task + "/" + name + "/rolling-eval"):
-                        metrics = evaluate(test, scales, checkpoint, config, logger)
-                    metrics.update(test_informed=arm in ("oracle", "tstt"),
-                                   training=json.loads((destination / "training.json").read_text()))
-                    write_json(metrics_path, metrics)
-                cells[task][seed][arm] = json.loads(metrics_path.read_text())
+                cells[task][seed][arm] = run_cell(
+                    arm, task, seed, pool, test, scales, output, config, training_steps, logger)
     write_json(output / "results.json", {"selector": selector, "cells": cells,
                                          "mase_differences": summarize(cells)})
     if mode == "smoke" and selector == "rr":
@@ -432,14 +660,20 @@ def run(config, mode, output, shared, logger, selector):
     complete(output)
 
 
-def main():
+def development_main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/lead/v0.yaml")
+    parser.add_argument("--config", default="configs/exp/lead-v0-gradient-alignment/lead-v0-gradient-alignment.yaml")
     parser.add_argument("--mode", choices=("smoke", "formal"), required=True)
     parser.add_argument("--selector", choices=("rr", "linear"), default="rr")
+    parser.add_argument("--gradient-processes", type=int, default=1,
+                        help="Independent CUDA processes computing disjoint formal source shards")
+    parser.add_argument("--training-processes", type=int, default=1,
+                        help="Independent CUDA processes for formal hist-slct and tst-slct training")
     args = parser.parse_args()
+    if min(args.gradient_processes, args.training_processes) < 1:
+        parser.error("Process counts must be positive")
     config = yaml.safe_load(config_file(args.config).read_text(encoding="ascii"))
-    shared = output_path("lead", Path("outputs/lead") / args.mode)
+    shared = output_path("lead-v0-gradient-alignment", Path("outputs/lead-v0-gradient-alignment/development") / args.mode)
     shared.mkdir(parents=True, exist_ok=True)
     with (shared / ".run.lock").open("a") as lock:
         try:
@@ -447,9 +681,9 @@ def main():
         except BlockingIOError as exc:
             raise RuntimeError("Another LEAD selector is running for this mode") from exc
         replace_or_check_json(shared / "run.json", {"config": config, "mode": args.mode, "selection": "rr-v1"})
-        output = shared if args.selector == "rr" else shared.with_name(shared.name + "-linear")
+        output = shared if args.selector == "rr" else shared.with_name(shared.name + "-selector-02")
         output.mkdir(parents=True, exist_ok=True)
-        logger = configure_logger("lead", "lead", output.name, "LEAD")
+        logger = configure_logger("lead", "lead-v0-gradient-alignment", output.name, "LEAD")
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.set_float32_matmul_precision("highest")
         if args.selector == "linear":
@@ -458,8 +692,18 @@ def main():
             })
         logger.info("stage=config mode=%s output=%s config=%s", args.mode, output, config)
         with stage(logger, args.mode):
-            run(config, args.mode, output, shared, logger, args.selector)
+            run(config, args.mode, output, shared, logger, args.selector,
+                args.gradient_processes, args.training_processes)
         logger.info("stage=complete output=%s", output)
+
+
+def main():
+    if "--mode" in sys.argv and sys.argv[sys.argv.index("--mode") + 1] == "formal":
+        from formal import main as formal_main
+        sys.argv = [sys.argv[0], "--check"]
+        formal_main()
+    else:
+        development_main()
 
 
 if __name__ == "__main__":

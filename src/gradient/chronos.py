@@ -708,7 +708,7 @@ class ChronosTinyGradientEngine:
                 loaded_model.config.chronos_config = dict(tokenizer_config.__dict__)
             return models, tokenizer_config.create_tokenizer(), model_seeds
         elif config.initialization_mode == "from_scratch":
-            # The Tiny architecture is part of the checked-in RAGE protocol. It
+            # The Tiny architecture is part of the checked-in LEAD protocol. It
             # is deliberately constructed locally so warm-up never downloads or
             # accidentally consumes pretrained weights.
             hf_config = T5Config(

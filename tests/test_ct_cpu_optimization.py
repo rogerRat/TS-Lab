@@ -150,10 +150,10 @@ def test_shared_arms_use_one_score_pass_and_preserve_distribution(tmp_path, monk
     kwargs = dict(reference_fragments=refs, pool=pool, index=index,
                   pool_manifest={'total_equivalents': 10}, model_identity={'model_id':'fixture'},
                   crb_config=CRBConfig(context_length=4, prediction_length=2), dataset_tag='one')
-    assets = prepare_gradients(['rage'], Probe(), run_dir=tmp_path, **kwargs)
-    arms = ['rage-block-' + mode for mode in AGGREGATIONS]
+    assets = prepare_gradients(['lead'], Probe(), run_dir=tmp_path, **kwargs)
+    arms = ['lead-block-' + mode for mode in AGGREGATIONS]
     expected = [full_pool.select_full_pool(arm, None, gradient_assets=assets, **kwargs) for arm in arms]
-    assets.selection_aggregations['rage'] = list(AGGREGATIONS)
+    assets.selection_aggregations['lead'] = list(AGGREGATIONS)
     calls = []
     implementation = full_pool.reference_scores_many
     def observed(*args, **kwargs):

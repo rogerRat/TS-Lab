@@ -1,0 +1,87 @@
+"""Generate historical-tail proxy forecasts for independent warmup gradients."""
+
+import os
+
+if __name__ == "__main__":
+    os.environ.setdefault("LEAD_METHOD_SEARCH_NORMALIZED_LOSS", "1")
+
+import time
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+import torch
+
+from common import gradient_directions, save_array
+from run import open_model, predict_quantiles
+
+
+def tails(history, details, config, count):
+    context, stride = config["context"], config["reference_stride"]
+    series, starts, contexts = [], [], []
+    for ordinal, detail in enumerate(details):
+        safe_end = detail["safe_end"]
+        left = history.offsets[ordinal]
+        for k in range(count):
+            end = safe_end - k * stride
+            start = end - context
+            if start < 0:
+                break
+            if not end <= min(safe_end, detail["test_start"]):
+                raise ValueError("Proxy context reaches held-out observations")
+            row = history.values[left + start:left + end].astype(np.float32)
+            if np.isfinite(row).all():
+                series.append(ordinal)
+                starts.append(start)
+                contexts.append(row)
+    if not contexts:
+        raise ValueError("No finite safe proxy-tail context")
+    return np.array(series), np.array(starts), np.stack(contexts)
+
+
+def build(history, details, historical, checkpoint, probe, config, options, destination, logger):
+    started = time.monotonic()
+    series, starts, contexts = tails(history, details, config, options["tail_windows_per_series"])
+    adapter, engine = open_model(config, checkpoint)
+    batch = config["evaluation_batch"]
+    with torch.inference_mode():
+        forecast = np.concatenate([
+            predict_quantiles(adapter, contexts[i:i + batch], config["horizon"], [options["quantile"]])[:, 0]
+            for i in range(0, len(contexts), batch)
+        ]).astype(np.float32)
+    del adapter, engine
+    if not np.isfinite(forecast).all():
+        raise ValueError("Proxy forecasts are nonfinite")
+    width = config["context"]
+    rollout_seconds = time.monotonic() - started
+    started = time.monotonic()
+    gradients, norms, valid = gradient_directions(
+        np.column_stack((contexts, forecast)), probe, config, logger,
+        min_norm=options["min_raw_gradient_norm"], return_validity=True)
+    rejected = int((~valid).sum())
+    if not valid.any():
+        raise ValueError("No usable proxy reference gradients")
+    series, starts, contexts, forecast = series[valid], starts[valid], contexts[valid], forecast[valid]
+    gradients, norms = gradients[valid], norms[valid]
+    pq.write_table(pa.table(dict(series_id=series, start_idx=starts, context_end=starts + width,
+                                 safe_end=[details[i]["safe_end"] for i in series],
+                                 test_start=[details[i]["test_start"] for i in series],
+                                 context=pa.FixedSizeListArray.from_arrays(contexts.ravel(), width),
+                                 prediction=pa.FixedSizeListArray.from_arrays(forecast.ravel(), config["horizon"]))),
+                   destination / "pxyfut_rollout.parquet")
+    save_array(destination / "pxyfut_grads_4096.npy", gradients)
+    save_array(destination / "pxyfut_raw_norms.npy", norms)
+    return gradients, dict(rollout_seconds=rollout_seconds, gradient_seconds=time.monotonic() - started,
+                           reference_windows=len(gradients), rejected_gradient_windows=rejected, min_raw_gradient_norm=float(norms.min()),
+                           mean_raw_gradient_norm=float(norms.mean()),
+                           mean_hist_cosine=float(gradients.mean(axis=0) @ historical.mean(axis=0)))
+
+
+if __name__ == "__main__":
+    import argparse
+    from run_lead_method_search_pipeline import main
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", help="Exact task ID from the frozen Experiment 01 registry")
+    args = parser.parse_args()
+    main(["--prepare-task", args.task, "--reference", "pxyfut"])

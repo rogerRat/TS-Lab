@@ -115,7 +115,7 @@ def bench_cpu(args):
     from baselines.common import reference_windows
     from gbds.core import TimeSeriesFragment
     from gbds import crb
-    old = legacy_module("src/rage/crb.py", "gbds._benchmark_old_crb")
+    old = legacy_module("src/lead/crb.py", "gbds._benchmark_old_crb")
     old_common = legacy_module("baselines/common.py", "baselines._benchmark_old_common")
     fragments = [TimeSeriesFragment(np.arange(10000, dtype=np.float32) + i/10, fragment_id=i)
                  for i in range(12)]
@@ -171,9 +171,9 @@ def bench_baselines(args):
     from gbds.experiments.arms import WindowIndex
     torch.manual_seed(42)
     torch.set_num_threads(4)
-    old_engine_module = legacy_module("src/rage/engines.py", "gbds._benchmark_old_engines")
+    old_engine_module = legacy_module("src/lead/engines.py", "gbds._benchmark_old_engines")
     old_common = legacy_module("baselines/common.py", "baselines._benchmark_old_common")
-    old_arms = legacy_module("src/rage/experiments/arms.py", "gbds.experiments._benchmark_old_arms")
+    old_arms = legacy_module("src/lead/experiments/arms.py", "gbds.experiments._benchmark_old_arms")
     config = T5Config(vocab_size=4096, d_model=512 if args.full_size else 64,
                       d_ff=2048 if args.full_size else 128, d_kv=64 if args.full_size else 16,
                       num_layers=6 if args.full_size else 1,
@@ -279,7 +279,7 @@ def bench_gbds(args):
     for _ in range(2):
         index = arms.WindowIndex(pool,context_length=8,prediction_length=4)
         start = time.perf_counter()
-        outputs.append(arms.rage_crb_select(reference,pool,index,pool_block_cache=cache,**kwargs))
+        outputs.append(arms.lead_crb_select(reference,pool,index,pool_block_cache=cache,**kwargs))
         times.append(time.perf_counter()-start)
     assert outputs[0].window_ids == outputs[1].window_ids
     np.testing.assert_array_equal(outputs[0].selected.regions,outputs[1].selected.regions)

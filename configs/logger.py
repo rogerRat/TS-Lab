@@ -88,9 +88,10 @@ def _register_cli_summary(logger: logging.Logger) -> None:
 class _Heartbeat:
     """Emit liveness records only after a period of log silence."""
 
-    def __init__(self, logger: logging.Logger, stage: str) -> None:
+    def __init__(self, logger: logging.Logger, stage: str, interval_seconds: float) -> None:
         self.logger = logger
         self.current_stage = stage
+        self.interval_seconds = interval_seconds
         self._started_at = time.monotonic()
         self._last_activity_at = self._started_at
         self._lock = threading.Lock()
@@ -110,17 +111,17 @@ class _Heartbeat:
                 self.current_stage = str(record_stage)
 
     def _run(self) -> None:
-        while not self._stop.wait(HEARTBEAT_INTERVAL_SECONDS):
+        while not self._stop.wait(self.interval_seconds):
             with self._lock:
                 stage = self.current_stage
                 idle_for = time.monotonic() - self._last_activity_at
-            if idle_for < HEARTBEAT_INTERVAL_SECONDS:
+            if idle_for < self.interval_seconds:
                 continue
             self.logger.info(
                 "Still running: %s; no log output for %s; uptime %s",
                 stage, format_duration(idle_for),
                 format_duration(time.monotonic() - self._started_at),
-                extra={"gbds_event": "heartbeat"},
+                extra={"gbds_event": "heartbeat", "gbds_stage": stage},
             )
 
 
@@ -144,10 +145,16 @@ def configure_logger(
     file_level: int = logging.DEBUG,
     enable_heartbeat: bool = True,
     log_directory: Path | None = None,
+    script_stage_format: bool = False,
+    heartbeat_interval_seconds: float | None = None,
 ) -> logging.Logger:
     """Configure one CLI logger with console, file, and heartbeat output."""
     if not name or not log_group or not log_basename or not stage:
         raise ValueError("name, log_group, log_basename, and stage must be non-empty")
+    if heartbeat_interval_seconds is None:
+        heartbeat_interval_seconds = HEARTBEAT_INTERVAL_SECONDS
+    if not heartbeat_interval_seconds > 0:
+        raise ValueError("heartbeat_interval_seconds must be positive")
     group_path = Path(log_group)
     if group_path.is_absolute() or ".." in group_path.parts:
         raise ValueError("log_group must be a relative path below logs")
@@ -165,8 +172,10 @@ def configure_logger(
     destination.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(_TZ).strftime("%Y%m%d%H%M%S")
     log_file = destination / f"{log_basename}_{timestamp}.log"
+    template = ("%(asctime)s-[%(name)s]-[%(gbds_stage)s]-[%(message)s]" if script_stage_format
+                else "%(asctime)s | %(levelname)-8s | %(message)s")
     formatter = _GBDSFormatter(
-        "%(asctime)s | %(levelname)-8s | %(message)s",
+        template,
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
@@ -184,11 +193,17 @@ def configure_logger(
     console_handler._gbds_cli_handler = True
     logger.addHandler(console_handler)
 
-    heartbeat = _Heartbeat(logger, stage) if enable_heartbeat else None
+    heartbeat = _Heartbeat(logger, stage, heartbeat_interval_seconds) if enable_heartbeat else None
     logger._gbds_heartbeat = heartbeat
 
     class _StageFilter(logging.Filter):
         def filter(self, record: logging.LogRecord) -> bool:
+            if script_stage_format and not getattr(record, "gbds_stage", None):
+                message = record.getMessage()
+                phase = message[6:].split(maxsplit=1)[0] if message.startswith("stage=") else None
+                if phase == "start" and " name=" in message:
+                    phase = message.split(" name=", 1)[1]
+                record.gbds_stage = phase or (heartbeat.current_stage if heartbeat else stage)
             if heartbeat is not None:
                 heartbeat.observe(record)
             return True

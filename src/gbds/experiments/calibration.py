@@ -1,6 +1,6 @@
 """Development-history schedule calibration with online metrics.
 
-This is NOT a replacement test table. Never use RAGE-vs-Random test gains to
+This is NOT a replacement test table. Never use LEAD-vs-Random test gains to
 select a schedule. The initial calibration uses only the unconditioned Random
 selection and validation windows strictly preceding the formal exam.
 The full-pool exploration entry optionally persists the latest optimizer state.

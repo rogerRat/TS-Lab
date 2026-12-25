@@ -121,7 +121,7 @@ def rank_resampled_windows(selected, *, temperature=DEFAULT_TEMPERATURE):
         pre_rank_probability_mapping=selected.metadata.get('probability_mapping'),
         pre_rank_temperature=selected.metadata.get('temperature'),
         temperature=float(temperature), source_weighting='legal_window_counts')
-    for key in ('less_probability_revision', 'rage_probability_revision'):
+    for key in ('less_probability_revision', 'lead_probability_revision'):
         if key in metadata:
             metadata[key] += ':' + REVISION
     result = ResampledWindows(selected.values, selected.window_locations, selected.window_ids,
@@ -131,13 +131,13 @@ def rank_resampled_windows(selected, *, temperature=DEFAULT_TEMPERATURE):
     return result
 
 
-UNIFORMIZATION_REVISION = "rage-intra-trajectory-uniform-v1"
-WINDOW_UNIFORMIZATION_REVISION = "rage-trajectory-window-uniform-v1"
+UNIFORMIZATION_REVISION = "lead-intra-trajectory-uniform-v1"
+WINDOW_UNIFORMIZATION_REVISION = "lead-trajectory-window-uniform-v1"
 
 
 def uniformize_intra_trajectory(selected, trajectory_ids,
                                 *, revision=UNIFORMIZATION_REVISION):
-    """RAGE-uni: sum unit probabilities to their trajectory, then erase interior differences.
+    """LEAD-uni: sum unit probabilities to their trajectory, then erase interior differences.
 
     Equivalent to obtaining the block-level probabilities of the base block arm
     and adding them within each trajectory; each trajectory's total mass is then

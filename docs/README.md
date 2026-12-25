@@ -1,10 +1,13 @@
 # TS-Lab infrastructure
 
+[按研究问题浏览实验结果](exp/research-tree/README.md)。
+
 Use the Conda profiles in `scripts/env/` to prepare the model and
 benchmark dependencies. The main profile is installed with
 `bash _install.sh --env main`. From the checkout root, activate the
-profile and set `PYTHONPATH="$PWD/src:$PWD"` when using a shared environment
-whose editable install points to another checkout.
+profile. The main environment is `lead`. Model and benchmark profiles use
+`lead-chronos2`, `lead-moirai2`, `lead-sundial`, `lead-timemoe`, `lead-timerxl`,
+`lead-timesfm`, and `lead-time`.
 
 | Stage | Entry point |
 | --- | --- |
@@ -28,3 +31,16 @@ Cached-gradient replay consumes an existing per-trajectory
 
 Store datasets, generated outputs, and logs under `data/`, `outputs/`,
 and `logs/`. On AutoDL these paths can link into the data disk.
+
+Each experiment uses one batch with the same name. Store its configuration in
+`configs/exp/<experiment>/`, executable scripts in `scripts/exp/<experiment>/`,
+and generated products in `outputs/<experiment>/`.
+
+Chronos-2 training uses the shared Conda environment `lead-chronos2`. Its
+dependency locks are in `requ/project/chronos2-training/`. To build a new
+prefix, run `bash scripts/env/rebuild_chronos2_training.sh /path/to/envs/lead-chronos2`.
+When using the rebuilt runtime directly, run from the project root with
+`PYTHONPATH="$PWD/src:$PWD"` to load this checkout.
+
+- [lead-v0-gradient-alignment](exp/lead-v0-gradient-alignment/exp.md)
+- [lead-method-search](exp/lead-method-search/exp.md)

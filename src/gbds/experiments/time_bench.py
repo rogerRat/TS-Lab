@@ -83,7 +83,7 @@ def build_time_task(spec: TaskSpec, *, term: str = "short",
                     series_cap: int | None = None,
                     pool_fragments: list[TimeSeriesFragment] | None = None
                     ) -> TaskData:
-    """Materialise one TIME dataset cell under the rage window protocol."""
+    """Materialise one TIME dataset cell under the lead window protocol."""
     import datasets as hf_datasets
 
     settings = load_time_datasets()

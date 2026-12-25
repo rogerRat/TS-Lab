@@ -147,7 +147,7 @@ def _gpu_reference_marginal(refs, gpu_sources, pi, m, reference_ids, temperature
     return beta.cpu().numpy(), audits
 
 
-def rage_marginal(reference_directions, source_directions, reference_counts,
+def lead_marginal(reference_directions, source_directions, reference_counts,
                   source_counts, *, reference_ids=None, temperature=0.1, device="auto", row_batch=128,
                   gating=True, source_batch=4096):
     """Batch cosine products, preserving each reference's independent joint mass.
@@ -268,7 +268,7 @@ def rage_marginal(reference_directions, source_directions, reference_counts,
                       marginal_mass=float(beta.sum()))
 
 
-def rage_global_marginal(reference_directions, source_directions, reference_counts,
+def lead_global_marginal(reference_directions, source_directions, reference_counts,
                          source_counts, *, reference_ids=None, temperature=0.1,
                          gating=True, direction_batch=4096):
     """Aggregate all reference alignment into one global source competition."""
@@ -306,7 +306,7 @@ def rage_global_marginal(reference_directions, source_directions, reference_coun
     return beta, audit
 
 
-def rage_benchmark_marginal(reference_directions, source_directions, reference_weights,
+def lead_benchmark_marginal(reference_directions, source_directions, reference_weights,
                             *, reference_ids=None, temperature=0.1, direction_batch=4096,
                             source_weighting="equal_block"):
     """Average reference trajectories with optional internal block fractions.
@@ -344,7 +344,7 @@ def rage_benchmark_marginal(reference_directions, source_directions, reference_w
 def value_mass(scores, counts=None, *, temperature=0.1, gating=True):
     """Raw-score softmax mass: exp(s/T) with legal-window counts.
 
-    RAGE-style value mapping applied to any native score vector: the numeric
+    LEAD-style value mapping applied to any native score vector: the numeric
     gaps of the scores drive concentration. With ``gating=True`` only strictly
     positive scores receive mass; ``gating=False`` keeps every finite score.
     Mirrors ranked_mass's calling convention.

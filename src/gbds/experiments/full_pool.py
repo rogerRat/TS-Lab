@@ -14,7 +14,7 @@ from .resampling import REVISION,ResampledWindows,random_distribution
 
 ARMS = ('rand','orig','less-main') + OPINION_ARMS + ('tsds','lp-mirror')
 ARM_BASE = dict(OPINION_BASES,rand='random',orig='original',tsds='tsds',**{'lp-mirror':'lp_mirror'})
-RAGE_PROBABILITY_REVISION = 'rage-reference-score-rank-volume-v5'
+LEAD_PROBABILITY_REVISION = 'lead-reference-score-rank-volume-v5'
 COSINE_NUMERICS = 'float64-norm-exact-unit-v1'
 
 
@@ -30,7 +30,7 @@ def ranked_selection(index,units,scores,*,pool_manifest,metadata,temperature=DEF
 def validate_cached_selection(metadata,*,arm,identity,manifest,crb,temperature):
     if metadata.get('pool_manifest')!=manifest or metadata.get('model',identity)!=identity:
         raise ValueError('Cached probability artifact belongs to another pool/model')
-    if ARM_BASE[arm] in ('rage','rage_traj','less'):
+    if ARM_BASE[arm] in ('lead','lead_traj','less'):
         validate_frozen_rank_protocol(metadata.get('frozen_rank_protocol'))
         if metadata.get('scoring_revision')!=REVISION or metadata.get('probability_mapping')!='object-rank-exponential-interval-v5':
             raise ValueError('Cached scoring/probability identity differs')
@@ -59,7 +59,7 @@ def select_full_pool(name,engine,*,reference_fragments,pool,index,pool_manifest,
     if (aggregation!=options['aggregation'] or (competition or 'global')!='global'
             or placement!=weight_placement_for(name)):
         raise ValueError('Named V5 method does not match requested aggregation')
-    if base in ('rage','rage_traj','less'):
+    if base in ('lead','lead_traj','less'):
         if gradient_assets is None:
             raise ValueError('Prepared gradients required; additional BP in selection is forbidden')
         if temperature!=DEFAULT_TEMPERATURE:
@@ -72,9 +72,9 @@ def select_full_pool(name,engine,*,reference_fragments,pool,index,pool_manifest,
     if base=='random':
         selected=random_distribution(index,pool_manifest=pool_manifest)
         output=ArmOutput(name,selected,[],SelectionCost(),{'resampling':selected.coverage()})
-    elif base in ('rage','rage_traj'):
-        output=_rage(name,index,pool_manifest,gradient_assets,metadata,temperature,
-                     trajectory=base=='rage_traj',uniformize=("win" if is_win_uni_arm(name) else "block" if is_block_uni_arm(name) else None))
+    elif base in ('lead','lead_traj'):
+        output=_lead(name,index,pool_manifest,gradient_assets,metadata,temperature,
+                     trajectory=base=='lead_traj',uniformize=("win" if is_win_uni_arm(name) else "block" if is_block_uni_arm(name) else None))
     else:
         common=dict(reference_fragments=reference_fragments,index=index,
             context_length=index.context_length,prediction_length=index.prediction_length,
@@ -100,7 +100,7 @@ def select_full_pool(name,engine,*,reference_fragments,pool,index,pool_manifest,
     return output
 
 
-def _rage(name,index,manifest,assets,metadata,temperature,*,trajectory,uniformize=None):
+def _lead(name,index,manifest,assets,metadata,temperature,*,trajectory,uniformize=None):
     if uniformize and trajectory:
         raise ValueError('Intra-trajectory uniformization applies to the block representation only')
     from baselines.less.algorithms import unit_rows
@@ -122,7 +122,7 @@ def _rage(name,index,manifest,assets,metadata,temperature,*,trajectory,uniformiz
         ref_directions=[b.direction for b in refs];source_directions=[b.direction for b in source]
         representation='raw_endpoint_geometric_midpoint_interpolation'
     if not refs or not source:raise ValueError('Prepared reference/source representatives are missing')
-    family = 'rage_traj' if trajectory else 'rage'
+    family = 'lead_traj' if trajectory else 'lead'
     mode = metadata['opinion_aggregation']
     plans = getattr(assets, 'selection_aggregations', {})
     score_execution = {}
@@ -142,14 +142,14 @@ def _rage(name,index,manifest,assets,metadata,temperature,*,trajectory,uniformiz
                  representative=representation)
     selected=ranked_selection(index,[b.start_positions for b in source],scores,
         pool_manifest=manifest,metadata=dict(metadata,scoring_unit='trajectory' if trajectory else 'CRB_block',
-            reference_audit=audit,rage_probability_revision=RAGE_PROBABILITY_REVISION,
+            reference_audit=audit,lead_probability_revision=LEAD_PROBABILITY_REVISION,
             trajectory_representation=representation),temperature=temperature)
     if uniformize:
         trajectory_ids=[]
         for block in source:
             owners=np.unique(index.fragment_ids[np.asarray(block.start_positions,dtype=np.int64)])
             if len(owners)!=1:
-                raise ValueError('Each CRB block must belong to exactly one trajectory for RAGE-uni')
+                raise ValueError('Each CRB block must belong to exactly one trajectory for LEAD-uni')
             trajectory_ids.append(int(owners[0]))
         if uniformize == "block":
             selected=uniformize_intra_trajectory(selected,np.asarray(trajectory_ids,dtype=np.int64))

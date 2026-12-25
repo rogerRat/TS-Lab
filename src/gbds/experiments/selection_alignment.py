@@ -89,7 +89,7 @@ def main():
     p.add_argument('--student',required=True,choices=['chronos-small','timesfm-2.5','timemoe-200m'])
     p.add_argument('--selection-run',required=True)
     p.add_argument('--out',required=True)
-    p.add_argument('--arms',nargs='+',default=['rage','trajectory_level','less','tsds','lp_mirror','ltsv'])
+    p.add_argument('--arms',nargs='+',default=['lead','trajectory_level','less','tsds','lp_mirror','ltsv'])
     p.add_argument('--samples',type=int,default=512)
     p.add_argument('--reference-samples',type=int,default=64)
     p.add_argument('--direction-groups',type=int,nargs='+',default=[])

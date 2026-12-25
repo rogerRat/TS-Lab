@@ -1,4 +1,4 @@
-"""RAGE-uni: intra-trajectory uniformization and v5-uni experiment identity."""
+"""LEAD-uni: intra-trajectory uniformization and v5-uni experiment identity."""
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -109,7 +109,7 @@ def test_uniformization_rejects_invalid_trajectory_ids(ids):
 
 
 
-def test_rage_uni_dispatch_groups_blocks_by_trajectory():
+def test_lead_uni_dispatch_groups_blocks_by_trajectory():
     rng = np.random.default_rng(4)
     dim = 13
     reference_blocks = [SimpleNamespace(fragment_id=1, start_positions=[0, 1],
@@ -138,7 +138,7 @@ def test_rage_uni_dispatch_groups_blocks_by_trajectory():
 
     full_pool.ranked_selection = fake_ranked_selection
     try:
-        output = full_pool._rage('rage-block-linearSum-uni', index, dict(total_equivalents=4),
+        output = full_pool._lead('lead-block-linearSum-uni', index, dict(total_equivalents=4),
                                  assets, metadata, DEFAULT_TEMPERATURE, trajectory=False,
                                  uniformize="block")
     finally:
@@ -150,7 +150,7 @@ def test_rage_uni_dispatch_groups_blocks_by_trajectory():
     assert selected.probabilities[1] == pytest.approx(.45)
     assert selected.probabilities[2] == pytest.approx(.1)
     with pytest.raises(ValueError, match='block representation only'):
-        full_pool._rage('rage-traj-linearSum', index, dict(total_equivalents=4), assets,
+        full_pool._lead('lead-traj-linearSum', index, dict(total_equivalents=4), assets,
                         metadata, DEFAULT_TEMPERATURE, trajectory=True, uniformize="block")
 
 
@@ -168,16 +168,16 @@ def test_validate_cached_selection_distinguishes_uni_identity():
     base_metadata['crb'] = asdict(crb)
     from gbds.experiments.ranking import frozen_rank_protocol
     base_metadata['frozen_rank_protocol'] = frozen_rank_protocol()
-    validate_cached_selection(base_metadata, arm='rage-block-linearSum', identity=identity,
+    validate_cached_selection(base_metadata, arm='lead-block-linearSum', identity=identity,
         manifest=manifest, crb=crb, temperature=DEFAULT_TEMPERATURE)
     with pytest.raises(ValueError, match='uni method identity'):
-        validate_cached_selection(base_metadata, arm='rage-block-linearSum-uni', identity=identity,
+        validate_cached_selection(base_metadata, arm='lead-block-linearSum-uni', identity=identity,
             manifest=manifest, crb=crb, temperature=DEFAULT_TEMPERATURE)
     uni = uniformize_intra_trajectory(selected, np.array([7, 9]))
     uni_metadata = dict(uni.metadata, pool_manifest=manifest, model=identity,
         crb=asdict(crb), frozen_rank_protocol=frozen_rank_protocol())
-    validate_cached_selection(uni_metadata, arm='rage-block-linearSum-uni', identity=identity,
+    validate_cached_selection(uni_metadata, arm='lead-block-linearSum-uni', identity=identity,
         manifest=manifest, crb=crb, temperature=DEFAULT_TEMPERATURE)
     with pytest.raises(ValueError, match='uni method identity'):
-        validate_cached_selection(uni_metadata, arm='rage-block-linearSum', identity=identity,
+        validate_cached_selection(uni_metadata, arm='lead-block-linearSum', identity=identity,
             manifest=manifest, crb=crb, temperature=DEFAULT_TEMPERATURE)

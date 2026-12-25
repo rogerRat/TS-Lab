@@ -226,5 +226,5 @@ def uniform_anchors(size, count):
         raise ValueError('Uniform budget must be in [1, legal_windows]')
     anchors = np.unique(np.rint(np.linspace(0, size - 1, count)).astype(np.int64))
     if len(anchors) != count:
-        raise ValueError('Rounded anchors must exactly match actual RAGE BP')
+        raise ValueError('Rounded anchors must exactly match actual LEAD BP')
     return anchors

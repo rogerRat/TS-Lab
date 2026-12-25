@@ -33,7 +33,8 @@ OUTPUT_ROOTS = {
     "reference_shard": REFERENCE_SHARD_DATA,
     "train": TRAIN_OUTPUTS,
     "grad_cache": PROJECT_ROOT / "outputs" / "grad_cache",
-    "lead": PROJECT_ROOT / "outputs" / "lead",
+    "lead-method-search": PROJECT_ROOT / "outputs" / "lead-method-search",
+    "lead-v0-gradient-alignment": PROJECT_ROOT / "outputs" / "lead-v0-gradient-alignment",
     "eval": EVAL_OUTPUTS,
     "selection": SELECTION_OUTPUTS,
     "vis": VIS_OUTPUTS,
@@ -46,12 +47,8 @@ CHECKPOINT_MANIFEST_NAME = "gbds_checkpoint_manifest.json"
 def checkpoint_manifest_path(checkpoint: Path) -> Path:
     """Resolve a checkpoint manifest, including manifests from archived runs."""
     manifest = checkpoint / CHECKPOINT_MANIFEST_NAME
-    if not manifest.is_file():
-        for name in ("lead_checkpoint_manifest.json", "rage_checkpoint_manifest.json"):
-            archived = checkpoint / name
-            if archived.is_file():
-                return archived
-    return manifest
+    archived = checkpoint / "lead_checkpoint_manifest.json"
+    return archived if not manifest.is_file() and archived.is_file() else manifest
 
 
 class PathPolicyWarning(UserWarning):

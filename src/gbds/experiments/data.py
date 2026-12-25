@@ -1,4 +1,4 @@
-"""Load shard-dataset bundles as RAGE fragments.
+"""Load shard-dataset bundles as LEAD fragments.
 
 The bundles follow ``tsl.shard-dataset.v1``: ``index.arrow`` maps each
 trajectory to (shard_id, value_offset, length), ``meta.arrow`` carries

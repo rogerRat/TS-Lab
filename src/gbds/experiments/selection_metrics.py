@@ -24,7 +24,7 @@ class SelectionMetrics:
         self.device = torch.device(device)
         self.cuda = self.device.type == "cuda"
         self.common = {
-            "schema": "rage.selection-metrics.v1",
+            "schema": "lead.selection-metrics.v1",
             "invocation_id": uuid4().hex,
             "run_directory": str(Path(out_dir).resolve()),
             "host": platform.node(),

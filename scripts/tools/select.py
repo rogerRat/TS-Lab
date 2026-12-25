@@ -72,7 +72,7 @@ def _gradient_cache(config, engine, identity, source_path, reference_path):
 
 def run(config: dict, method: str) -> Path:
     from gbds.experiments.arms import (
-        WindowIndex, streaming_random_select, ads_select, rage_crb_select,
+        WindowIndex, streaming_random_select, ads_select, lead_crb_select,
     )
     from gbds.experiments.regions import save_selection
     from gbds.ads import ADSConfig
@@ -140,7 +140,7 @@ def run(config: dict, method: str) -> Path:
                 score_record = {"kind": "adaptive_score_matrix_summaries",
                                 "summaries": result.diagnostics.get("score_matrix_summaries", [])}
             else:
-                result = rage_crb_select(
+                result = lead_crb_select(
                     reference, source, index, gradient_computer=gradient_computer,
                     context_length=context, prediction_length=horizon,
                     window_stride=stride,

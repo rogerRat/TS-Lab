@@ -1,4 +1,4 @@
-"""Stable ranking and candidate selection for RAGE."""
+"""Stable ranking and candidate selection for LEAD."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class CandidateScore:
 
 @dataclass
 class FinalSelection:
-    """Result of the full RAGE selection procedure."""
+    """Result of the full LEAD selection procedure."""
 
     selected: list[CandidateScore]
     coverage: float  # Fraction of budget satisfied by stability-constrained picks

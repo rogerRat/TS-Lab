@@ -1,6 +1,6 @@
 """2026-09-15 production training-recipe regressions (handoff main-experiment-20260915).
 
-Covers the frozen per-model recipe from configs/rage/shared_tasks_10.json:
+Covers the frozen per-model recipe from configs/lead/shared_tasks_10.json:
 micro-batch accumulation equivalence, schedule/stop decoupling (including the
 fractional TimesFM stop epoch 2.625), bias/norm weight-decay exclusion, and
 interrupted-resume equivalence under the recipe path.  All cases run on a tiny

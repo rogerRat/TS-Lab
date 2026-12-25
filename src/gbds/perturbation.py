@@ -1,4 +1,4 @@
-"""Dependency-preserving reference perturbations for RAGE."""
+"""Dependency-preserving reference perturbations for LEAD."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class ReferenceVersion:
 class MovingBlockBootstrap:
     """Moving block bootstrap for dependency-preserving resampling.
 
-    Implements the algorithm from Section 4.3 of the RAGE paper:
+    Implements the algorithm from Section 4.3 of the LEAD paper:
     - Sample continuous blocks of window starts
     - Preserve order within blocks
     - Maintain time dependencies
@@ -147,7 +147,7 @@ class MovingBlockBootstrap:
 class ReferencePerturbationEngine:
     """Generate multiple reference versions via dependency-preserving perturbations.
 
-    Implements Section 4.3 of the RAGE paper:
+    Implements Section 4.3 of the LEAD paper:
     1. Use moving block bootstrap on continuous window blocks
     2. Handle block boundaries that fall inside adaptive intervals
     3. Reuse interval contributions, just re-weight them

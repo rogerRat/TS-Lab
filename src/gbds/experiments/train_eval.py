@@ -186,8 +186,9 @@ def fine_tune(
     recipe: TrainingRecipe | None = None,
     schedule_total_steps: int | None = None,
     training_options: dict | None = None,
+    pure_sgd: bool = False,
 ) -> dict:
-    """AdamW full-parameter fine-tuning; restores nothing (caller owns state).
+    """AdamW or stateless SGD fine-tuning; restores nothing (caller owns state).
 
     ``recipe`` switches on the production semantics: parameter-group AdamW with
     frozen betas/eps, micro-batch gradient accumulation, grad-norm clipping,
@@ -199,6 +200,8 @@ def fine_tune(
     if len(windows) == 0 or steps == 0:
         return {"initial_loss": None, "final_loss": None, "steps": 0}
     options = None
+    if pure_sgd and (recipe is None or training_options is not None or recipe.weight_decay):
+        raise ValueError("Pure SGD requires a recipe with zero weight decay")
     if training_options is not None:
         if recipe is not None:
             raise ValueError("Use recipe or training_options")
@@ -231,6 +234,9 @@ def fine_tune(
             parameters = [p for p in model.parameters() if p.requires_grad]
         optimizer = make_adamw(parameters, lr=learning_rate, weight_decay=weight_decay,
                               betas=tuple(options["betas"]), eps=options["eps"])
+    elif pure_sgd:
+        optimizer = torch.optim.SGD([p for p in model.parameters() if p.requires_grad],
+                                    lr=learning_rate, foreach=False)
     elif recipe is not None:
         optimizer = _build_optimizer(model, recipe)
     else:
@@ -259,6 +265,8 @@ def fine_tune(
     contract = dict(steps=steps, batch_size=batch_size, learning_rate=learning_rate,
                     weight_decay=weight_decay, seed=seed,
                     sampling=windows.metadata if resampled else None)
+    if pure_sgd:
+        contract.update(optimizer="sgd", weight_decay=0.0, momentum=0.0)
     contract.update(getattr(windows, "training_contract", {}))
     if recipe is not None:
         contract.update(recipe=recipe.as_dict(), schedule_total_steps=schedule_total)
@@ -338,12 +346,12 @@ def fine_tune(
             torch.nn.utils.clip_grad_norm_(
                 [p for p in model.parameters() if p.requires_grad],
                 options["max_grad_norm"], error_if_nonfinite=True)
-        if recipe is not None and recipe.max_grad_norm:
+        if recipe is not None and recipe.max_grad_norm and not pure_sgd:
             torch.nn.utils.clip_grad_norm_(
                 [p for p in model.parameters() if p.requires_grad],
                 recipe.max_grad_norm)
         optimizer.step()
-        if next(model.parameters()).dtype == torch.bfloat16:
+        if not pure_sgd and next(model.parameters()).dtype == torch.bfloat16:
             for parameter, state_values in optimizer.state.items():
                 for state_name in ("exp_avg", "exp_avg_sq", "max_exp_avg_sq"):
                     state_tensor = state_values.get(state_name)

@@ -9,7 +9,7 @@ window index, gradient probe) and returns the same contract:
 * ``diagnostics``- arm-specific records written to the result JSON.
 
 Arms that need no source data (original) are expressed by an empty selection.
-RAGE delivers whole block envelopes; the granularity control and LESS deliver
+LEAD delivers whole block envelopes; the granularity control and LESS deliver
 whole trajectories. Random draws from the disjoint slot grid. TSDS retains repeated trajectories;
 LP-Mirror/LTSV retain native overlapping top-k.
 """
@@ -216,7 +216,7 @@ def _streamed_top_b(reference_matrix: np.ndarray, candidate_directions_loader,
     return best_values, best_indices
 
 
-def rage_crb_select(
+def lead_crb_select(
     reference_fragments: list[TimeSeriesFragment],
     pool: list[TimeSeriesFragment],
     index: WindowIndex,
@@ -241,7 +241,7 @@ def rage_crb_select(
     device: str | None = None,
     score_matrix_path: Path | None = None,
 ) -> ArmOutput:
-    """RAGE: unchanged CRB reconstruction/recall, whole-block point-budget delivery.
+    """LEAD: unchanged CRB reconstruction/recall, whole-block point-budget delivery.
 
     Every reference block queries all passing source blocks (no global
     stop); each query returns its top-B blocks by unit-direction cosine.
@@ -350,7 +350,7 @@ def rage_crb_select(
                "pool_cached": pool_cached},
     )
     return ArmOutput(
-        name="rage",
+        name="lead",
         selected=windows,
         window_ids=[],
         cost=cost,
@@ -555,7 +555,7 @@ __all__ = [
     "SelectionCost",
     "ArmOutput",
     "WindowIndex",
-    "rage_crb_select",
+    "lead_crb_select",
     "ads_select",
     "random_select",
     "trajectory_level_select",

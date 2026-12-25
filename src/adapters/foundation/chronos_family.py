@@ -126,6 +126,33 @@ class ChronosFamilyAdapter(FoundationModelAdapter):
             return loss.mean(dim=-2).sum(dim=-1)
         return loss.mean(dim=-1).sum(dim=-1)
 
+    def normalized_per_window_losses(self, windows: np.ndarray, *, context_length: int,
+                                     prediction_length: int):
+        """Chronos-2 native quantile loss with the batch mean left unreduced."""
+        import torch
+
+        context, future = split_static_windows(
+            windows, context_length=context_length, prediction_length=prediction_length)
+        model = self.load()
+        context_tensor, future_tensor = self._tensor(context), self._tensor(future)
+        patch_size = model.chronos_config.output_patch_size
+        patches = math.ceil(prediction_length / patch_size)
+        encoded, loc_scale, covariate_mask, _ = model.encode(
+            context=context_tensor, group_ids=self._independent_groups(context_tensor),
+            num_output_patches=patches, future_target=future_tensor)
+        head = model.output_patch_embedding(encoded[0][:, -patches:])
+        batch = len(windows)
+        predictions = head.reshape(batch, patches, model.num_quantiles, patch_size)
+        predictions = predictions.transpose(1, 2).reshape(batch, model.num_quantiles, -1)
+        target, _ = model.instance_norm(future_tensor, loc_scale)
+        target = torch.nn.functional.pad(target, (0, patches * patch_size - prediction_length))
+        error = target.unsqueeze(1) - predictions
+        levels = model.quantiles.reshape(1, -1, 1)
+        loss = 2 * torch.abs(error * ((error <= 0).float() - levels))
+        available = torch.arange(patches * patch_size, device=head.device) < prediction_length
+        mask = available * (1 - covariate_mask.reshape(batch, 1, -1))
+        return (loss * mask).mean(dim=-1).sum(dim=-1)
+
     def training_loss(self, windows: np.ndarray, *, context_length: int,
                       prediction_length: int):
         if context_length > self.spec.max_context:

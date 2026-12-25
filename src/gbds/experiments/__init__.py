@@ -1,4 +1,4 @@
-"""Real-data RAGE experiments with lazy compatibility exports.
+"""Real-data LEAD experiments with lazy compatibility exports.
 
 Importing a bottom-layer experiment component must not eagerly import the
 PyArrow-backed data layer. Existing public data helpers remain available via

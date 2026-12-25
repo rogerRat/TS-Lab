@@ -37,7 +37,7 @@ def test_direction_mixture_detects_shift_despite_perfect_local_matching():
     assert zero['source_shares'][-1] == 1
 
 
-def test_rage_max_score_recall_does_not_preserve_query_frequency():
+def test_lead_max_score_recall_does_not_preserve_query_frequency():
     from gbds.experiments.arms import _streamed_top_b
     reference = np.repeat(np.eye(4, dtype=np.float32)[:3], [50,25,25], axis=0)
     candidates = np.array([[.8,0,0,.6], [0,1,0,0], [0,0,.9,np.sqrt(.19)]], dtype=np.float32)

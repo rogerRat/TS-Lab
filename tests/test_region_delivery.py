@@ -35,8 +35,8 @@ def test_block_envelopes_budget_overlap_and_no_cross_boundary(tmp_path):
     small = selected.prefix(1)
     assert small.coverage()["delivered_points"] == 8
     assert small.budget_windows == 1
-    path = tmp_path / "rage.npz"
-    save_selection(path, ArmOutput("rage", selected, [], SelectionCost(), {"delivery": stats}))
+    path = tmp_path / "lead.npz"
+    save_selection(path, ArmOutput("lead", selected, [], SelectionCost(), {"delivery": stats}))
     restored = load_selection(path)
     assert restored.diagnostics["delivery"] == stats
     np.testing.assert_array_equal(restored.selected[:], oracle)

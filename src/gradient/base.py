@@ -175,7 +175,7 @@ class NativeProbe:
         """Generic fallback; family adapters provide one genuinely batched forward."""
         return torch.stack([self.engine.training_loss(row[None]) for row in windows])
 
-    def _batched_gradient_sketch(self, windows):
+    def _batched_gradient_sketch(self, windows, *, raw_norms=None, project_gradient=None):
         from gbds.execution import execution_policy
         vjp_batch = execution_policy(self).gradient_vjp_batch or self.vjp_batch_size
         losses = self.per_window_losses(windows)
@@ -191,10 +191,20 @@ class NativeProbe:
             basis[torch.arange(stop - begin), torch.arange(begin, stop)] = 1
             gradients = torch.autograd.grad(losses, self.parameters, grad_outputs=basis,
                 is_grads_batched=True, allow_unused=True, retain_graph=stop < count)
-            for gradient, hasher in zip(gradients, self.projector.hashers):
+            if raw_norms is not None:
+                squared = torch.zeros(stop - begin, device=self.device)
+                for gradient in gradients:
+                    if gradient is not None:
+                        squared += torch.linalg.vector_norm(
+                            gradient.reshape(stop - begin, -1), dim=1, dtype=torch.float32
+                        ).square()
+                raw_norms[begin:stop] = squared.sqrt().cpu().numpy()
+            for index, (gradient, hasher) in enumerate(zip(gradients, self.projector.hashers)):
                 if gradient is not None:
-                    add_count_sketch(projected[begin:stop], gradient.reshape(stop - begin, -1),
-                                     hasher.hashes, hasher.signs)
+                    flat = gradient.reshape(stop - begin, -1)
+                    if project_gradient is not None:
+                        flat = project_gradient(index, flat)
+                    add_count_sketch(projected[begin:stop], flat, hasher.hashes, hasher.signs)
             del gradients
         return losses.detach().float().cpu().numpy(), projected.cpu().numpy()
 

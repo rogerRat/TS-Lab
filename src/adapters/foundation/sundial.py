@@ -84,7 +84,7 @@ def flow_losses(model, windows, *, deterministic):
             for row in range(count):
                 digest = hashlib.blake2b(
                     np.ascontiguousarray(windows[row], dtype=np.float32).tobytes(),
-                    digest_size=8, key=b"rage-sundial-flow")
+                    digest_size=8, key=b"lead-sundial-flow")
                 generator = torch.Generator(device=device)
                 generator.manual_seed((int.from_bytes(digest.digest(), "little")
                                        * multiplier + repeat) % (2**63 - 1))

@@ -1,30 +1,7 @@
-# LEAD v0 实际结果
+# lead-v0-gradient-alignment 批次结果
 
-## Finland GPU 冒烟
+[按研究问题浏览实验结果](../research-tree/README.md)。
 
-六臂均从公开权重训练 2 步、64 slots，随后各评估 46 个 rolling 窗口。冒烟只用于验证流程。
+[全局索引](../../RESULTS.md)。
 
-| 臂 | MASE | MAE | WQL | 实际覆盖窗口 | 测试知情 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| rand | 0.561956 | 23.615534 | 0.146509 | 22 | 否 |
-| full | 0.550626 | 23.139373 | 0.142568 | 58 | 否 |
-| hist | 0.560626 | 23.559639 | 0.145199 | 22 | 否 |
-| oracle | 0.549081 | 23.074478 | 0.142521 | 22 | 是 |
-| reft | 0.534002 | 22.440801 | 0.140507 | 60 | 否 |
-| tstt | 0.526691 | 22.133553 | 0.136343 | 33 | 是 |
-
-冒烟的三项配对 MASE 差为 hist-rand 为 -0.001330，oracle-hist 为 -0.011545，oracle-rand 为 -0.012875。只有一个种子，未计算标准差。
-
-独立的 1024 个候选窗口用时 13.42 秒，吞吐 76.29 窗口/秒。单窗口和批量投影梯度余弦为 0.99816。按 1,430,533 个候选外推，源梯度需约 5 小时 13 分钟。该估算只覆盖源梯度计算。
-
-原始结果 `outputs/lead/smoke/results.json`。吞吐证据 `outputs/lead/smoke/throughput.json`。
-
-## 正式批次
-
-正式种子 0、1、2 均待确认，无实际结果。
-
-## Finland linear 冒烟
-
-六臂各完成 64 slots，分别在同一组 46 个窗口上滚动评测。hist 和 oracle 各选出 25 个唯一源窗口。复用 RR 冒烟的热身模型及源梯度块。六项协议测试通过，覆盖显式余弦矩阵求均值的等价性、并列与无效窗口。
-
-原始结果为 `outputs/lead/smoke-linear/results.json`。正式 linear 种子 0、1、2 均待确认，无实际结果。
+- [`lead-v0-gradient-alignment/lead-v0-gradient-alignment`](lead-v0-gradient-alignment/results.md)

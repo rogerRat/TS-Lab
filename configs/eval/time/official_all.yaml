@@ -1,7 +1,7 @@
 schema_version: 1
 benchmark: time
 model:
-  id: rage_10pct_ragee_final
+  id: lead_10pct_leade_final
 adapter:
   class: adapters.chronos.eval.time:ChronosTIMEEvaluationAdapter
   config:

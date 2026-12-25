@@ -15,7 +15,7 @@ METHODS=('less-main',)+OPINION_ARMS
 def prepared(tmp_path):
     kw=inputs();kw['crb_config']=replace(kw['crb_config'],cover_density=.3,error_density=.1,split_density=.2)
     probe=Probe()
-    assets=prepare_gradients(['less','rage','rage_traj'],probe,run_dir=tmp_path,
+    assets=prepare_gradients(['less','lead','lead_traj'],probe,run_dir=tmp_path,
         reference_fragments=kw['reference_fragments'],pool=kw['pool'],index=kw['index'],
         pool_manifest=kw['pool_manifest'],model_identity=kw['model_identity'],crb_config=kw['crb_config'],dataset_tag='tiny')
     def forbidden(*args,**kwargs):raise AssertionError('No BP after preparation')
@@ -41,7 +41,7 @@ def test_selection_scores_rank_volume_save_draw_and_no_extra_bp(name,prepared,tm
             _rank,expected,_audit=rank_mass(meta['native_scores'],counts)
             totals=np.bincount(inverse,weights=expected);sizes=np.bincount(inverse)
             expected=totals[inverse]/sizes[inverse]
-        assert selected.metadata['intra_trajectory_uniformization']==(WINDOW_UNIFORMIZATION_REVISION if name in WIN_UNI_ARMS else 'rage-intra-trajectory-uniform-v1')
+        assert selected.metadata['intra_trajectory_uniformization']==(WINDOW_UNIFORMIZATION_REVISION if name in WIN_UNI_ARMS else 'lead-intra-trajectory-uniform-v1')
     else:
         counts=np.diff(selected.unit_offsets)
         _rank,expected,_audit=rank_mass(meta['native_scores'],counts)
@@ -55,7 +55,7 @@ def test_selection_scores_rank_volume_save_draw_and_no_extra_bp(name,prepared,tm
     np.testing.assert_array_equal(restored.probabilities,selected.probabilities)
     np.testing.assert_array_equal(restored.sample_indices(np.random.default_rng(3),2000),selected.sample_indices(np.random.default_rng(3),2000))
     assert selected.probabilities.sum()==pytest.approx(1.)
-    if name.startswith('rage-block'):
+    if name.startswith('lead-block'):
         weights=meta['reference_audit']['reference_weights'];refs=assets.reference_blocks
         for result in assets.reference_results:
             assert sum(w for w,b in zip(weights,refs) if b.fragment_id==result.fragment_id)==pytest.approx(1/len(assets.reference_results))
@@ -69,6 +69,6 @@ def test_missing_assets_error_without_bp(name):
 
 @pytest.mark.parametrize('key,value',[('source_weighting','equal_block'),('crb',{}),('frozen_rank_protocol',None),('opinion_aggregation','expSum')])
 def test_resume_rejects_old_or_incompatible_probabilities(key,value,prepared):
-    kw,probe,assets=prepared;name='rage-block-maxSum'
+    kw,probe,assets=prepared;name='lead-block-maxSum'
     meta=select_full_pool(name,probe,**kw,gradient_assets=assets).selected.metadata.copy();meta[key]=value
     with pytest.raises(ValueError):validate_cached_selection(meta,arm=name,identity=kw['model_identity'],manifest=kw['pool_manifest'],crb=kw['crb_config'],temperature=DEFAULT_TEMPERATURE)

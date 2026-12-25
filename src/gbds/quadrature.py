@@ -1,4 +1,4 @@
-"""Adaptive gradient trajectory quadrature for RAGE."""
+"""Adaptive gradient trajectory quadrature for LEAD."""
 
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ class MidpointResidualComputer:
 class AdaptiveQuadratureEngine:
     """Adaptive quadrature engine for gradient trajectory approximation.
 
-    Implements the core algorithm from Section 4.2 of the RAGE paper:
+    Implements the core algorithm from Section 4.2 of the LEAD paper:
     1. Start with endpoint anchors of each fragment
     2. Test midpoint interpolation residuals
     3. Subdivide if residuals exceed tolerance

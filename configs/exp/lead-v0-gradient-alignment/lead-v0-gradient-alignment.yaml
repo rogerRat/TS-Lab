@@ -1,0 +1,886 @@
+# Frozen launch settings and all 32 formal task definitions.
+batch_size: 32
+betas:
+- 0.9
+- 0.999
+context: 1024
+eps: 1.0e-08
+evaluation_batch: 32
+gradient_batch: 8
+horizon: 64
+learning_rate: 1.0e-05
+max_grad_norm: 1.0
+micro_batch_size: 8
+model: chronos-2-small
+model_revision: ddec01313e50b6bc58ebaa92ede81bc24a3d9f9a
+projection_dimension: 4096
+projection_seed: 0
+reference_stride: 64
+seasonality: 96
+selection_percent: 10
+shard_rows: 8192
+source: data/src/shard_dataset/src-8192
+source_stride: 128
+tasks:
+  Finland_Traffic/15T:
+    test: 2976
+    validation: 2880
+  Water_Quality_Darwin/15T:
+    test: 1440
+    validation: 1440
+time_revision: 83e3d0b3be28d11c7182bffcc1892d19b36c4da1
+time_root: data/bench/time/v1-lead-trev
+training_seeds:
+- 0
+- 1
+- 2
+training_steps: 1000
+warmup_seed: 0
+warmup_steps: 100
+weight_decay: 0.01
+experiment: lead-v0-gradient-alignment
+batch: lead-v0-gradient-alignment
+task_definitions:
+- id: Finland_Traffic/15T
+  definition:
+    benchmark: time
+    time: Finland_Traffic/15T
+    split:
+      test: 2976
+      validation: 2880
+  history: 441
+  test: 46
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/01
+- id: Water_Quality_Darwin/15T
+  definition:
+    benchmark: time
+    time: Water_Quality_Darwin/15T
+    split:
+      test: 1440
+      validation: 1440
+  history: 7416
+  test: 924
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/02
+- id: time/current_velocity/5T
+  status: eligible
+  history: 1572
+  test: 402
+  series: 6
+  definition:
+    benchmark: time
+    time: current_velocity/5T
+    split:
+      validation: 4320
+      test: 4320
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/03
+- id: fev/001-proenfo_gfc12
+  status: eligible
+  history: 6303
+  test: 286
+  series: 11
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 168
+      num_windows: 10
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - airtemperature
+      static_columns: []
+      dataset_config: proenfo_gfc12
+    files:
+    - data/bench/fev/datasets/lead-full/proenfo_gfc12/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/04
+- id: time/current_velocity/10T
+  status: eligible
+  history: 13422
+  test: 1812
+  series: 60
+  definition:
+    benchmark: time
+    time: current_velocity/10T
+    split:
+      validation: 2160
+      test: 2160
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/05
+- id: fev/002-proenfo_gfc14
+  status: eligible
+  history: 205
+  test: 52
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 168
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - airtemperature
+      dataset_config: proenfo_gfc14
+    files:
+    - data/bench/fev/datasets/lead-full/proenfo_gfc14/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/06
+- id: time/CPHL/H
+  status: eligible
+  history: 110
+  test: 25
+  series: 4
+  definition:
+    benchmark: time
+    time: CPHL/H
+    split:
+      validation: 672
+      test: 672
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/07
+- id: fev/003-proenfo_gfc17
+  status: eligible
+  history: 1640
+  test: 416
+  series: 8
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 168
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - airtemperature
+      static_columns: []
+      dataset_config: proenfo_gfc17
+    files:
+    - data/bench/fev/datasets/lead-full/proenfo_gfc17/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/08
+- id: time/Coastal_T_S/5T
+  status: eligible
+  history: 49708
+  test: 3618
+  series: 54
+  definition:
+    benchmark: time
+    time: Coastal_T_S/5T
+    split:
+      validation: 4320
+      test: 4320
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/09
+- id: fev/008-entsoe_15T
+  status: eligible
+  history: 16152
+  test: 180
+  series: 6
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 96
+      num_windows: 20
+      seasonality: 96
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - radiation_diffuse_horizontal
+      - temperature
+      - radiation_direct_horizontal
+      static_columns: []
+      dataset_config: entsoe_15T
+    files:
+    - data/bench/fev/datasets/lead-full/entsoe/15T/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/10
+- id: time/Coastal_T_S/15T
+  status: eligible
+  history: 3969
+  test: 330
+  series: 15
+  definition:
+    benchmark: time
+    time: Coastal_T_S/15T
+    split:
+      validation: 1440
+      test: 1440
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/11
+- id: fev/009-entsoe_30T
+  status: eligible
+  history: 7938
+  test: 180
+  series: 6
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 96
+      num_windows: 20
+      seasonality: 48
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - radiation_diffuse_horizontal
+      - temperature
+      - radiation_direct_horizontal
+      static_columns: []
+      dataset_config: entsoe_30T
+    files:
+    - data/bench/fev/datasets/lead-full/entsoe/30T/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/12
+- id: time/Coastal_T_S/20T
+  status: eligible
+  history: 234
+  test: 48
+  series: 3
+  definition:
+    benchmark: time
+    time: Coastal_T_S/20T
+    split:
+      validation: 1080
+      test: 1080
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/13
+- id: fev/010-entsoe_1H
+  status: eligible
+  history: 3696
+  test: 312
+  series: 6
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 168
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - radiation_diffuse_horizontal
+      - temperature
+      - radiation_direct_horizontal
+      static_columns: []
+      dataset_config: entsoe_1H
+    files:
+    - data/bench/fev/datasets/lead-full/entsoe/1H/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/14
+- id: time/Coastal_T_S/H
+  status: eligible
+  history: 3483
+  test: 720
+  series: 72
+  definition:
+    benchmark: time
+    time: Coastal_T_S/H
+    split:
+      validation: 672
+      test: 672
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/15
+- id: fev/011-epf_be
+  status: eligible
+  history: 795
+  test: 7
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 24
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - Generation forecast
+      - System load forecast
+      dataset_config: epf_be
+    files:
+    - data/bench/fev/datasets/lead-full/epf_be/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/16
+- id: time/SG_PM25/H
+  status: eligible
+  history: 258
+  test: 170
+  series: 5
+  definition:
+    benchmark: time
+    time: SG_PM25/H
+    split:
+      validation: 2160
+      test: 2208
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/17
+- id: fev/012-epf_de
+  status: eligible
+  history: 795
+  test: 7
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 24
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - PV+Wind Forecast
+      - Ampirion Load Forecast
+      dataset_config: epf_de
+    files:
+    - data/bench/fev/datasets/lead-full/epf_de/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/18
+- id: time/NE_China_Wind/H
+  status: eligible
+  history: 392
+  test: 44
+  series: 4
+  definition:
+    benchmark: time
+    time: NE_China_Wind/H
+    split:
+      validation: 720
+      test: 720
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/19
+- id: fev/013-epf_fr
+  status: eligible
+  history: 795
+  test: 7
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 24
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - Generation forecast
+      - System load forecast
+      dataset_config: epf_fr
+    files:
+    - data/bench/fev/datasets/lead-full/epf_fr/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/20
+- id: time/Australia_Solar/H
+  status: eligible
+  history: 453
+  test: 39
+  series: 3
+  definition:
+    benchmark: time
+    time: Australia_Solar/H
+    split:
+      validation: 2520
+      test: 2520
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/21
+- id: fev/014-epf_np
+  status: eligible
+  history: 795
+  test: 7
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 24
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - Grid load forecast
+      - Wind power forecast
+      dataset_config: epf_np
+    files:
+    - data/bench/fev/datasets/lead-full/epf_np/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/22
+- id: time/epf_electricity_price/H
+  status: eligible
+  history: 3620
+  test: 195
+  series: 5
+  definition:
+    benchmark: time
+    time: epf_electricity_price/H
+    split:
+      validation: 2520
+      test: 2520
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/23
+- id: fev/015-epf_pjm
+  status: eligible
+  history: 795
+  test: 7
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 24
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - Zonal COMED load foecast
+      - System load forecast
+      dataset_config: epf_pjm
+    files:
+    - data/bench/fev/datasets/lead-full/epf_pjm/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/24
+- id: time/OpenElectricity_NEM/5T
+  status: eligible
+  history: 5370
+  test: 630
+  series: 10
+  definition:
+    benchmark: time
+    time: OpenElectricity_NEM/5T
+    split:
+      validation: 4032
+      test: 4032
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/25
+- id: fev/026-favorita_stores_1D
+  status: eligible
+  history: 9474
+  test: 6316
+  series: 1579
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 28
+      num_windows: 10
+      seasonality: 7
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      target: sales
+      known_dynamic_columns:
+      - holiday
+      - onpromotion
+      past_dynamic_columns:
+      - oil_price
+      static_columns:
+      - store_nbr
+      - family
+      - city
+      - state
+      - type
+      - cluster
+      dataset_config: favorita_stores_1D
+    files:
+    - data/bench/fev/datasets/lead-full/favorita_stores/1D/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/26
+- id: time/EWELD_Load/15T
+  status: eligible
+  history: 2630
+  test: 210
+  series: 10
+  definition:
+    benchmark: time
+    time: EWELD_Load/15T
+    split:
+      validation: 1344
+      test: 1344
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/27
+- id: fev/029-favorita_transactions_1D
+  status: eligible
+  history: 306
+  test: 204
+  series: 51
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 28
+      num_windows: 10
+      seasonality: 7
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      target: transactions
+      known_dynamic_columns:
+      - holiday
+      past_dynamic_columns:
+      - oil_price
+      static_columns:
+      - store_nbr
+      - city
+      - state
+      - type
+      - cluster
+      dataset_config: favorita_transactions_1D
+    files:
+    - data/bench/fev/datasets/lead-full/favorita_transactions/1D/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/28
+- id: time/Port_Activity/D
+  status: eligible
+  history: 1980
+  test: 990
+  series: 198
+  definition:
+    benchmark: time
+    time: Port_Activity/D
+    split:
+      validation: 90
+      test: 365
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/29
+- id: fev/032-solar_with_weather_15T
+  status: eligible
+  history: 2892
+  test: 30
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 96
+      num_windows: 20
+      seasonality: 96
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - wind_speed
+      - day_length
+      - humidity
+      - rain_1h
+      - snow_1h
+      - temp
+      - pressure
+      past_dynamic_columns:
+      - global_horizontal_irradiance
+      - clouds_all
+      dataset_config: solar_with_weather_15T
+    files:
+    - data/bench/fev/datasets/lead-full/solar_with_weather/15T/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/30
+- id: time/Crypto/D
+  status: eligible
+  history: 88
+  test: 16
+  series: 4
+  definition:
+    benchmark: time
+    time: Crypto/D
+    split:
+      validation: 92
+      test: 273
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/31
+- id: fev/033-solar_with_weather_1H
+  status: eligible
+  history: 752
+  test: 7
+  series: 1
+  definition:
+    benchmark: fev
+    fev:
+      dataset_path: autogluon/fev_datasets
+      horizon: 24
+      num_windows: 20
+      seasonality: 24
+      eval_metric: SQL
+      extra_metrics:
+      - MASE
+      - name: WAPE
+        epsilon: 1.0
+      - name: WQL
+        epsilon: 1.0
+      quantile_levels:
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+      - 0.7
+      - 0.8
+      - 0.9
+      known_dynamic_columns:
+      - wind_speed
+      - day_length
+      - humidity
+      - rain_1h
+      - snow_1h
+      - temp
+      - pressure
+      past_dynamic_columns:
+      - global_horizontal_irradiance
+      - clouds_all
+      dataset_config: solar_with_weather_1H
+    files:
+    - data/bench/fev/datasets/lead-full/solar_with_weather/1H/train-00000-of-00001.parquet
+  experiment: lead-v0-gradient-alignment
+  batch: lead-v0-gradient-alignment
+  path: outputs/lead-v0-gradient-alignment/tasks/32

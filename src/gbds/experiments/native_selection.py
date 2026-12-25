@@ -1,5 +1,5 @@
 """Shared selection dispatch for student-native development experiments."""
-from .arms import rage_crb_select, streaming_random_select, trajectory_level_select
+from .arms import lead_crb_select, streaming_random_select, trajectory_level_select
 from .train_eval import crb_gradient_computer
 
 
@@ -19,7 +19,7 @@ def full_pool_control(pool, index):
              actual_pool_points=int(offsets[-1])))
 
 
-ARMS = ("rage", "random", "trajectory_level", "less", "tsds", "lp_mirror", "ltsv")
+ARMS = ("lead", "random", "trajectory_level", "less", "tsds", "lp_mirror", "ltsv")
 
 
 def select_arm(name, probe, reference, pool, index, *, n_select, **overrides):
@@ -30,8 +30,8 @@ def select_arm(name, probe, reference, pool, index, *, n_select, **overrides):
         return full_pool_control(pool, index)
     if name == "random":
         return streaming_random_select(index, n_select=n_select)
-    if name == "rage":
-        return rage_crb_select(reference, pool, index,
+    if name == "lead":
+        return lead_crb_select(reference, pool, index,
             gradient_computer=crb_gradient_computer(probe, index.context_length, index.prediction_length),
             window_stride=index.stride, cover_density=.02, error_density=.02, split_density=.005,
             block_budget=8, mean_epsilon=1e-8, endpoint_epsilon=1e-8, tie_seed=5, **common)
