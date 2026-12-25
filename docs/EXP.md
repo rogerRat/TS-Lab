@@ -17,6 +17,9 @@
 | [gbds1225-t1/moirai-history-grid-v2](exp/gbds1225-t1/moirai-history-grid-v2/exp.md) | Moirai T1 修正后历史试跑 | 2026-12-25 23:59:24 | 已完成 | 8/8 通过，正式参数待冻结 |
 | [gbds1225-rq1-1/chronos-sgd-warmup-smoke-v1](exp/gbds1225-rq1-1/chronos-sgd-warmup-smoke-v1/exp.md) | Chronos-2 SGD 热身冒烟 | 2026-12-26 00:00:09 | 已完成 | 2 步，0/1/2 检查点 |
 | [gbds1225-rq1-1/chronos-sgd-warmup-v1](exp/gbds1225-rq1-1/chronos-sgd-warmup-v1/exp.md) | Chronos-2 独立纯 SGD 热身 | 2026-12-26 00:00:35 | 运行中 | 已启动，正式指标待产出 |
+| [gbds1225-rq1-1/chronos-gradient-cache-v1](exp/gbds1225-rq1-1/chronos-gradient-cache-v1/exp.md) | 新 SGD 梯度缓存 | 2026-12-26 00:05:53 | 运行中 | 四路启动，首批历史和测试缓存已写入；正式打分与下游结果待产出。 |
+| [gbds1225-rq1-1/chronos-random-train-v1](exp/gbds1225-rq1-1/chronos-random-train-v1/exp.md) | RQ1.1 随机对照三种子 | 2026-12-26 00:06:42 | 运行中 | 种子 0/1/2 并行训练，正式双域指标待产出。 |
+| [gbds1225-rq3-4/chronos-random-nonoverlap-train-v1](exp/gbds1225-rq3-4/chronos-random-nonoverlap-train-v1/exp.md) | RQ3.4 整窗去重随机对照 | 2026-12-26 00:06:42 | 运行中 | 单种子训练已启动，正式结果待产出。 |
 
 逻辑顺序为 Check-1 数据与投影 → Check-2 梯度诊断 → RQ1.1 有效性基线 → RQ3.4 滑窗对照。
 双模型正式主表待新 SGD 热身、正式梯度缓存、双模型补充审计、T1 参数冻结、T3 与 T4 元数据和分组。RQ2 与 RQ3 的 LETS 格暂无训练结果。
