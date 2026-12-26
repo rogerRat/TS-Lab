@@ -113,7 +113,13 @@ def build():
                                         0, task=t, selection=f"{prefix}-bottom-filter.npz"))
     # Give completed per-task scores a route to training before the full replay ends.
     first_seed = 3 + 3 * len(tasks)
-    return post_cache + items[:3] + curves + items[3:first_seed] + scored + diagnostics + items[first_seed:]
+    jobs = post_cache + items[:3] + curves + items[3:first_seed] + scored + diagnostics + items[first_seed:]
+    prerequisites = [marker(job["key"]) for job in jobs
+                     if job["key"].startswith(POINT_CURVES + "/") or
+                     job["key"].startswith((LETS + "/max-cos-selected-", LETS + "/linear-cos-selected-"))]
+    jobs.insert(0, dict(key="gbds1225-alignment/chronos-score-report-final-v1",
+                        command=["alignment_report.py", "--final"], depends=prerequisites, slots=1))
+    return jobs
 
 
 def main():

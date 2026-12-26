@@ -31,6 +31,9 @@
 | [gbds1225-rq2-3/chronos-point500-cross-v1](exp/gbds1225-rq2-3/chronos-point500-cross-v1/exp.md) | 检查点起点 2×2 的补充格 | 待启动 | 部分完成 | 已完成 3/163 个队列单元 |
 | [gbds1225-rq3-4/chronos-let-overlap-v1](exp/gbds1225-rq3-4/chronos-let-overlap-v1/exp.md) | 整窗去重与轨迹配额 | 待启动 | 部分完成 | 已完成 114/128 个队列单元 |
 | [gbds1225-queue/chronos-cell-smoke-v1](exp/gbds1225-queue/chronos-cell-smoke-v1/exp.md) | 逐步评测及检查点冒烟 | 2026-12-26 00:17:06 | 已完成 | 两个观测点、ckpt-1.pt 与完成标记均已写入。此批次用于验证执行入口。 |
+| [gbds1225-alignment/chronos-score-report-v1](exp/gbds1225-alignment/chronos-score-report-v1/exp.md) | 新版对齐得分 | 2026-12-26 | 已回填 | 32 项分布与参考窗数相关性，收益用 26 项三种子配对初报 |
+| [gbds1225-rq3-1/chronos-window-alignment-v1](exp/gbds1225-rq3-1/chronos-window-alignment-v1/exp.md) | 新版对齐得分 | 2026-12-26 | 已完成 | 同任务单窗余弦 32/32 |
+| [gbds1225-alignment/chronos-score-report-final-v1](exp/gbds1225-alignment/chronos-score-report-final-v1/exp.md) | 新版对齐得分 | 2026-12-26 | 已排队 | 三种子完整配对和十分位逐步效用 |
 
 逻辑顺序为 Check-1 数据与投影 → Check-2 梯度诊断 → RQ1.1 有效性基线 → RQ3.4 滑窗对照。
 双模型正式主表待新 SGD 热身、正式梯度缓存、双模型补充审计、T1 参数冻结、T3 与 T4 元数据和分组。RQ2 与 RQ3 的 LETS 格暂无训练结果。
