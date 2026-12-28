@@ -21,8 +21,8 @@ from assets.dataset_processing.load_reuse import (
     make_load_metadata,
     reuse_load_stage,
 )
-from tsl.spec.files.shard_dataset import DEFAULT_SHARD_BYTES
-from tsl.spec.ref_extraction import ReferenceExtractionSpecification
+from assets.data_spec.files.shard_dataset import DEFAULT_SHARD_BYTES
+from assets.data_spec.ref_extraction import ReferenceExtractionSpecification
 
 log = logging.getLogger("load.ref")
 

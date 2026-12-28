@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Mapping
 
-from tsl.spec.ref_extraction import ReferenceExtractionSpecification
+from assets.data_spec.ref_extraction import ReferenceExtractionSpecification
 
 
 def _save_records(records, destination: Path) -> tuple[int, int]:

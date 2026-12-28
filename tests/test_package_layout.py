@@ -10,6 +10,7 @@ from configs.paths import PROJECT_ROOT
 
 def test_canonical_and_compatibility_package_imports() -> None:
     module_names = (
+        "assets.data_spec",
         "assets.dataset_processing.shard_dataset",
         "gradient",
         "gradient.chronos",
@@ -20,7 +21,7 @@ def test_canonical_and_compatibility_package_imports() -> None:
 
 
 def test_project_implementations_live_under_src_and_baselines_are_separate():
-    for name in ('gbds', 'tsl', 'gradient', 'adapters', 'assets', 'evaluate'):
+    for name in ('gbds', 'gradient', 'adapters', 'assets', 'evaluate'):
         module = importlib.import_module(name)
         assert Path(module.__file__).resolve().is_relative_to(PROJECT_ROOT / 'src')
         assert not (PROJECT_ROOT / name).exists()
@@ -40,7 +41,7 @@ def test_moved_modules_keep_repository_data_roots():
 def test_installed_packages_import_outside_repository(tmp_path):
     result = subprocess.run(
         [sys.executable, '-c',
-         'import gbds, tsl, baselines, configs.paths; '
+         'import gbds, assets.data_spec, baselines, configs.paths; '
          'from baselines.runners import run_baseline'],
         cwd=tmp_path, capture_output=True, text=True,
     )
@@ -48,7 +49,7 @@ def test_installed_packages_import_outside_repository(tmp_path):
 
 
 def test_legacy_selection_stacks_are_removed_but_external_baselines_remain():
-    removed = ('src/tsl/core', 'src/tsl/features', 'src/train', 'src/analysis',
+    removed = ('src/tsl', 'src/tsl/core', 'src/tsl/features', 'src/train', 'src/analysis',
                'src/assets/dataset_processing/features',
                'src/assets/dataset_processing/catalog')
     for relative in removed:

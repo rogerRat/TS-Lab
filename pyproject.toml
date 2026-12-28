@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 [tool.setuptools.packages.find]
 where = ["src", "."]
 include = ["adapters*", "assets*", "evaluate*", "gradient*",
-           "hub*", "gbds*", "runtime*", "tsl*", "visualize*",
+           "hub*", "gbds*", "runtime*", "visualize*",
            "methods*", "baselines*", "configs", "scripts*"]
 exclude = ["*.tests*", "*.__pycache__*"]
 

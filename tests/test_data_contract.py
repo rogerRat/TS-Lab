@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 import numpy as np
 
-from tsl.spec.load_dataframe import DataContractError, validate_series_rows
+from assets.data_spec.load_dataframe import DataContractError, validate_series_rows
 
 
 def _series_table():

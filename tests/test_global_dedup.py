@@ -3,7 +3,7 @@ from pathlib import Path
 
 from assets.dataset_processing.dedup import deduplicate_bundle
 from assets.dataset_processing.shard_dataset import ShardDatasetWriter
-from tsl.spec.files.shard_dataset import validate_shard_dataset_bundle
+from assets.data_spec.files.shard_dataset import validate_shard_dataset_bundle
 
 
 def test_global_dedup_marks_duplicate_without_rewriting_load_bins(tmp_path: Path) -> None:
