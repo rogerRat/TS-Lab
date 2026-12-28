@@ -3,7 +3,7 @@ from pathlib import Path
 
 from gradient_cache import BATCH as CACHE, WARMUP
 from preflight import BATCH as DATA_BATCH, ROOT, configuration, destination
-from run import write_json
+from scripts.tools.exp_runtime.run import write_json
 from score_cache import BATCH as SCORES, ZERO_BATCH
 from train_random import RQ1 as RANDOM, RQ3 as RANDOM_NMS
 from random_controls import RQ1_BATCH as RANDOM_INDICES

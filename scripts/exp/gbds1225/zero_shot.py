@@ -1,4 +1,5 @@
 """Run the Chronos-2 dual-domain zero-shot baseline on frozen GBDS1225 windows."""
+import argparse
 import time
 
 import numpy as np
@@ -6,8 +7,9 @@ import torch
 
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination
 from configs.logger import configure_logger, format_duration, format_bytes
-from formal import read_task
-from run import complete, evaluate_with_predictions, open_model, predict_quantiles, stage, write_json
+from scripts.tools.exp_runtime.formal import read_task
+from model_protocol import MOIRAI_ZERO, add_model_argument, config_for, quantiles
+from scripts.tools.exp_runtime.run import complete, evaluate_with_predictions, open_model, predict_quantiles, stage, write_json
 
 
 BATCH = "gbds1225-rq1-1/chronos-zero-shot-v3"
@@ -32,11 +34,15 @@ def evaluate(adapter, engine, pool, scales, cfg, logger):
 
 
 def main():
-    cfg = configuration()
-    logger = configure_logger("gbds1225-zero-shot", PROJECT, "chronos-zero-shot-v3", "config",
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_model_argument(parser)
+    args = parser.parse_args()
+    cfg = config_for(args.model)
+    batch = BATCH if args.model == "chronos" else MOIRAI_ZERO
+    logger = configure_logger("gbds1225-zero-shot", PROJECT, batch.split("/")[-1], "config",
                               script_stage_format=True)
     begun = time.monotonic()
-    dest = destination(BATCH)
+    dest = destination(batch)
     preflight = destination(DATA_BATCH)
     if not (preflight / ".complete").is_file():
         raise ValueError("Complete the data audit first")
@@ -47,7 +53,7 @@ def main():
         logger.info("stage=summary existing_output=%s", dest)
         return
     torch.cuda.reset_peak_memory_stats()
-    contract = dict(batch=BATCH, model=cfg["model"], model_revision=cfg["model_revision"],
+    contract = dict(batch=batch, model=cfg["model"], model_revision=cfg["model_revision"],
                     data_batch=DATA_BATCH, eval_ref_seed=cfg["eval_ref_seed"], precision="bf16",
                     task_count=len(cfg["task_definitions"]), selection=None, learning_rate=None,
                     training_steps=0, history_exposure=None, evaluation_batch=cfg["evaluation_batch"],
@@ -56,8 +62,12 @@ def main():
                     mase_quantile=0.5, wql_quantiles=[i / 10 for i in range(1, 10)],
                     mase_lag=cfg["seasonality"], gpu=torch.cuda.get_device_name(0))
     write_json(dest / "manifest.json", contract)
-    adapter, engine = open_model(cfg)
-    if tuple(adapter.load().chronos_config.quantiles) != tuple(cfg["native_loss_quantiles"]):
+    if args.model == "chronos":
+        adapter, engine = open_model(cfg)
+    else:
+        from gradient_cache import checkpoint_model
+        adapter, engine = checkpoint_model(cfg, 0)
+    if tuple(quantiles(adapter, cfg)) != tuple(cfg["native_loss_quantiles"]):
         raise ValueError("Model native quantile levels differ from the run contract")
     results = {}
     with np.load(preflight / "task_window_ids.npz", allow_pickle=False) as indices:

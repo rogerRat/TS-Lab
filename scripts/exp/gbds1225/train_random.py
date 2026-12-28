@@ -10,10 +10,10 @@ import torch
 from gradient_cache import checkpoint_model, WARMUP
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, source_data
 from configs.logger import configure_logger, format_duration
-from formal import read_task
+from scripts.tools.exp_runtime.formal import read_task
 from random_controls import RQ1_BATCH as RQ1_INDICES, RQ3_BATCH as RQ3_INDICES
-from run import TrackedPool, TrainingRecipe, complete, fine_tune, replace_or_check_json, stage, write_json
-from scripts.tools.worker_pool import run_workers
+from scripts.tools.exp_runtime.run import TrackedPool, TrainingRecipe, complete, fine_tune, replace_or_check_json, stage, write_json
+from runtime.worker_pool import run_workers
 from zero_shot import evaluate
 
 

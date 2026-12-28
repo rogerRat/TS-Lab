@@ -7,7 +7,7 @@ import numpy as np
 
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, save_indices
 from configs.logger import configure_logger, format_duration
-from run import complete, stage, write_json
+from scripts.tools.exp_runtime.run import complete, stage, write_json
 
 
 RQ1_BATCH = "gbds1225-rq1-1/random-indices-v1"

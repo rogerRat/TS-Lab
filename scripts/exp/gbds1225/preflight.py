@@ -9,15 +9,14 @@ import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT), str(ROOT / "src"),
-                str(ROOT / "scripts/exp/lead-v0-gradient-alignment")]
+sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from configs.logger import configure_logger, format_duration
 from configs.paths import output_path, project_path
-from data import WindowPool, read_source
-from formal import read_task
-from run import complete, stage, write_json
-from scoring import round_robin, unit_rows
+from scripts.tools.exp_runtime.data import WindowPool, read_source
+from scripts.tools.exp_runtime.formal import read_task
+from scripts.tools.exp_runtime.run import complete, stage, write_json
+from scripts.tools.exp_runtime.scoring import round_robin, unit_rows
 
 
 PROJECT = "gbds1225"
@@ -26,8 +25,19 @@ BATCH = "gbds1225-check1/data-contract-v1"
 
 def configuration():
     folder = ROOT / "configs/exp" / PROJECT
-    return {**yaml.safe_load((folder / "data.yaml").read_text()),
-            **yaml.safe_load((folder / "chronos2.yaml").read_text())}
+    cfg = {**yaml.safe_load((folder / "data.yaml").read_text()),
+           **yaml.safe_load((folder / "chronos2.yaml").read_text())}
+    contract = yaml.safe_load((ROOT / cfg["source_contract"]).read_text())
+    aligned = dict(
+        source=contract["dataset_path"], context=contract["context"], horizon=contract["horizon"],
+        source_stride=contract["source_stride"], complete_source_windows=contract["complete_source_windows"],
+        selection_percent=contract["selection_percent"],
+    )
+    if any(cfg[key] != value for key, value in aligned.items()):
+        raise ValueError("GBDS1225 configuration differs from the project src-8192 contract")
+    if contract["manifest_path"] != f"{contract['dataset_path']}/manifest.json":
+        raise ValueError("Source manifest does not belong to the contracted dataset")
+    return {**cfg, **aligned, "source_definition": contract}
 
 
 def destination(batch):
@@ -59,7 +69,10 @@ def source_data(cfg):
     pool, audit = read_source(source_path, cfg)
     if len(pool) != cfg["complete_source_windows"]:
         raise ValueError("Complete source window count changed")
-    meta = json.loads((source_path / "manifest.json").read_text())["trajectories"]
+    contract = cfg["source_definition"]
+    meta = json.loads(project_path(contract["manifest_path"]).read_text())["trajectories"]
+    if len(meta) != contract["trajectories"]:
+        raise ValueError("Source trajectory count changed")
     sizes = np.diff(pool.offsets)
     short = np.flatnonzero((sizes > cfg["horizon"]) & (sizes < pool.width))
     excluded = {row["ordinal"] for row in audit["excluded"]}
@@ -70,6 +83,8 @@ def source_data(cfg):
         ).all()
     ]
     ids = np.concatenate((pool.ids, np.asarray(padded, dtype=np.int64).reshape(-1, 2)))
+    if len(padded) != contract["short_trajectory_padding_windows"] or len(ids) != contract["total_source_windows"]:
+        raise ValueError("Source window counts differ from the project contract")
     order = np.lexsort((ids[:, 1], ids[:, 0]))
     audit.update(short_trajectories=len(short), added_padded=len(padded), eligible=len(ids))
     result = PaddedPool(pool.values, pool.offsets, ids[order], pool.width)
@@ -214,7 +229,9 @@ def main():
         write_json(dest / "overlap_exact_full_sequences.json", dict(
             scope="Exact full raw arrays across libraries; excludes subsequences and transforms",
             candidates=len(meta), downstream=sum(item["series"] for item in tasks), matches=matches))
-    budget = len(pool) * cfg["selection_percent"] // 100
+    budget = cfg["source_definition"]["selection_count"]
+    if budget != len(pool) * cfg["selection_percent"] // 100:
+        raise ValueError("Selection budget differs from the contracted fraction")
     write_json(dest / "manifest.json", dict(
         batch=BATCH, task_totals=counts, tasks=tasks, source=audit, selection_count=budget,
         eval_ref_seed=cfg["eval_ref_seed"], subpool_quotas=quotas,

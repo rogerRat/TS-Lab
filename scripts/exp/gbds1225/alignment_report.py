@@ -10,9 +10,9 @@ from scipy.stats import pearsonr, spearmanr
 
 from preflight import PROJECT, destination
 from configs.logger import configure_logger, format_duration
-from run import complete, stage, write_json
+from scripts.tools.exp_runtime.run import complete, stage, write_json
 from score_cache import BATCH as SCORES
-from scoring import ranked_prefix
+from scripts.tools.exp_runtime.scoring import ranked_prefix
 from train_random import RQ1 as RANDOM
 from queue_plan import LETS, POINT_CURVES
 

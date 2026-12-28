@@ -7,11 +7,12 @@ import torch
 
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, save_indices, source_data
 from configs.logger import configure_logger, format_duration
-from formal import read_task
+from scripts.tools.exp_runtime.formal import read_task
 from gbds.experiments.lora import apply_student_lora
-from gradient.new_foundation import ChronosFamilyGradientEngine
-from run import complete, open_model, stage, write_json
-from scoring import unit_rows
+from gradient.new_foundation import ChronosFamilyGradientEngine, Moirai2GradientEngine
+from model_protocol import MOIRAI
+from scripts.tools.exp_runtime.run import complete, open_model, stage, write_json
+from scripts.tools.exp_runtime.scoring import unit_rows
 
 
 AUDIT = "gbds1225-check2/chronos-adam-pairs-v1"
@@ -19,6 +20,10 @@ AUDIT = "gbds1225-check2/chronos-adam-pairs-v1"
 
 def model(cfg, dtype=torch.bfloat16):
     torch.manual_seed(cfg["warmup_seed"])
+    if cfg["model"] == MOIRAI:
+        from moirai_pilot import open_engine
+        adapter, engine = open_engine(cfg, cfg["lora"]["target_modules"])
+        return adapter, engine
     adapter, engine = open_model(cfg)
     engine.model.to(dtype=dtype)
     apply_student_lora(engine, cfg["model"], cfg["lora"])
@@ -26,6 +31,10 @@ def model(cfg, dtype=torch.bfloat16):
 
 
 def gradient_probe(engine, cfg):
+    if cfg["model"] == MOIRAI:
+        return Moirai2GradientEngine(
+            engine, model_key=cfg["model_revision"], projection_dimension=cfg["projection_dimension"],
+            projection_seed=cfg["projection_seed"])
     return ChronosFamilyGradientEngine(
         engine, model_key=cfg["model_revision"], normalized_loss=True,
         projection_dimension=cfg["projection_dimension"], projection_seed=cfg["projection_seed"])

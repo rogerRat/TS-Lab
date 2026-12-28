@@ -11,7 +11,8 @@ import torch
 from chronos_audit import model
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, source_data
 from configs.logger import configure_logger, format_bytes, format_duration
-from run import TrackedPool, TrainingRecipe, complete, fine_tune, replace_or_check_json, stage, write_json
+from model_protocol import MOIRAI_WARMUP, add_model_argument, config_for
+from scripts.tools.exp_runtime.run import TrackedPool, TrainingRecipe, complete, fine_tune, replace_or_check_json, stage, write_json
 
 
 EXPERIMENT = "gbds1225-rq1-1"
@@ -80,9 +81,12 @@ def train(cfg, pool, dest, checkpoints, logger):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
+    add_model_argument(parser)
     args = parser.parse_args()
-    cfg = configuration()
+    cfg = config_for(args.model)
     batch = "chronos-sgd-warmup-smoke-v1" if args.smoke else "chronos-sgd-warmup-v1"
+    if args.model == "moirai":
+        batch = "moirai-sgd-warmup-smoke-v1" if args.smoke else MOIRAI_WARMUP.split("/")[-1]
     dest = destination(f"{EXPERIMENT}/{batch}")
     logger = configure_logger("gbds1225-sgd-warmup", PROJECT, batch, "config",
                               script_stage_format=True)

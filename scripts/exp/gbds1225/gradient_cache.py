@@ -10,9 +10,10 @@ import torch
 from chronos_audit import gradient_probe, model
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, save_indices, source_data
 from configs.logger import configure_logger, format_duration
-from formal import read_task
-from run import complete, replace_or_check_json, stage, write_json
-from scripts.tools.worker_pool import run_workers
+from scripts.tools.exp_runtime.formal import read_task
+from model_protocol import MOIRAI, MOIRAI_CACHE, MOIRAI_WARMUP, add_model_argument, config_for, quantiles
+from scripts.tools.exp_runtime.run import complete, replace_or_check_json, stage, write_json
+from runtime.worker_pool import run_workers
 
 
 BATCH = "gbds1225-rq1-1/chronos-gradient-cache-v1"
@@ -25,7 +26,7 @@ def checkpoint_model(cfg, point):
     for parameter in engine.model.parameters():
         if parameter.requires_grad:
             parameter.data = parameter.data.float()
-    path = destination(WARMUP) / f"ckpt-{point}.pt"
+    path = destination(MOIRAI_WARMUP if cfg["model"] == MOIRAI else WARMUP) / f"ckpt-{point}.pt"
     saved = torch.load(path, map_location="cpu", weights_only=False)
     if saved["step"] != point:
         raise ValueError(f"Mismatched checkpoint: {path}")
@@ -60,7 +61,7 @@ def worker(cfg, dest, point, lane, lanes, scope):
                               "setup", script_stage_format=True)
     folder = dest / f"ckpt-{point}"
     adapter, engine = checkpoint_model(cfg, point)
-    if list(adapter.load().chronos_config.quantiles) != cfg["native_loss_quantiles"]:
+    if quantiles(adapter, cfg) != cfg["native_loss_quantiles"]:
         raise ValueError("Checkpoint native loss contract differs")
     probe = gradient_probe(engine, cfg)
     begun = time.monotonic()
@@ -106,11 +107,14 @@ def main():
     parser.add_argument("--points", type=int, nargs="+", default=[100, 500])
     parser.add_argument("--lanes-per-point", type=int, default=1)
     parser.add_argument("--scope", choices=["both", "source", "reference"], default="both")
+    add_model_argument(parser)
     args = parser.parse_args()
-    cfg = configuration()
+    cfg = config_for(args.model)
     if args.lanes_per_point <= 0 or not set(args.points).issubset(cfg["warmup_checkpoints"]):
         parser.error("Invalid checkpoint points or lane count")
-    dest = destination(BATCH)
+    batch = BATCH if args.model == "chronos" else MOIRAI_CACHE
+    warmup = WARMUP if args.model == "chronos" else MOIRAI_WARMUP
+    dest = destination(batch)
     dest.mkdir(parents=True, exist_ok=True)
     logger = configure_logger("gbds1225-gradient-cache", PROJECT, "gradient-cache", "setup",
                               script_stage_format=True)
@@ -121,8 +125,8 @@ def main():
     with (dest / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         replace_or_check_json(dest / "manifest.json", dict(
-            batch=BATCH, data_batch=DATA_BATCH, warmup_batch=WARMUP, model_revision=cfg["model_revision"],
-            native_loss="chronos2_train", representation="raw_sgd_gradient",
+            batch=batch, data_batch=DATA_BATCH, warmup_batch=warmup, model_revision=cfg["model_revision"],
+            native_loss="chronos2_train" if args.model == "chronos" else "moirai2_train", representation="raw_sgd_gradient",
             precision="bf16_autocast_with_fp32_lora_parameters", storage="uint16_bf16_bits",
             projection=cfg["projection_dimension"], projection_seed=cfg["projection_seed"],
             shard_rows=ROWS, source_windows=source, task_count=len(cfg["task_definitions"])))

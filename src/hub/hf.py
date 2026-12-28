@@ -49,9 +49,55 @@ from typing import Iterable, List, Optional, TypeVar
 from configs.logger import configure_logger
 
 
-from configs.paths import LOGS as LOG_DIR
-DEFAULT_NAMESPACE = "RogersPyke"
-ENV_TOKEN = "HF_TOKEN"
+import yaml
+from configs.paths import CONFIGS, LOGS as LOG_DIR
+
+CONFIG_PATH = CONFIGS / "hub" / "hf.yaml"
+
+
+def load_hub_config(config_path: Path = CONFIG_PATH) -> dict:
+    if not config_path.is_file():
+        return {}
+    loaded = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if loaded is None:
+        return {}
+    if not isinstance(loaded, dict):
+        raise ValueError(f"Hub config must be a YAML mapping: {config_path}")
+    return loaded
+
+
+def normalize_endpoint(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    raw = str(value).strip().rstrip("/")
+    if not raw:
+        return None
+    if raw.lower().startswith(("http://", "https://")):
+        return raw
+    return f"https://{raw}"
+
+
+def resolve_endpoint(cli_endpoint: Optional[str], config: Optional[dict] = None) -> Optional[str]:
+    cfg = config if config is not None else load_hub_config()
+    return normalize_endpoint(cli_endpoint if cli_endpoint is not None else cfg.get("endpoint"))
+
+
+def resolve_namespace(cli_namespace: Optional[str], config: Optional[dict] = None) -> Optional[str]:
+    cfg = config if config is not None else load_hub_config()
+    candidate = cli_namespace if cli_namespace is not None else (cfg.get("namespace") or cfg.get("username"))
+    if candidate is None:
+        return None
+    value = str(candidate).strip()
+    return value or None
+
+
+def resolve_token(cli_token: Optional[str], config: Optional[dict] = None) -> Optional[str]:
+    cfg = config if config is not None else load_hub_config()
+    candidate = cli_token if cli_token is not None else cfg.get("token")
+    if candidate is None:
+        return None
+    value = str(candidate).strip()
+    return value or None
 
 
 def _utc8_now() -> datetime:
@@ -60,11 +106,6 @@ def _utc8_now() -> datetime:
 
 def _setup_logging(task: str = "hf") -> logging.Logger:
     return configure_logger("hub.hf", "hub", task, "HUB/HF")
-
-
-def resolve_token(cli_token: Optional[str]) -> Optional[str]:
-    t = (cli_token or os.environ.get(ENV_TOKEN) or "").strip()
-    return t or None
 
 
 def sanitize_repo_name(name: str) -> str:
@@ -120,9 +161,10 @@ def run_cmd(
     logger: logging.Logger,
     argv: List[str],
     cwd: Optional[str] = None,
+    env: Optional[dict] = None,
 ) -> None:
     logger.info("RUN: %s", _argv_for_log(argv))
-    r = subprocess.run(argv, cwd=cwd)
+    r = subprocess.run(argv, cwd=cwd, env=env)
     if r.returncode != 0:
         logger.error("Command failed, exit=%s", r.returncode)
         r.check_returncode()
@@ -133,6 +175,7 @@ def run_cmd_with_retry(
     argv: List[str],
     cwd: Optional[str] = None,
     *,
+    env: Optional[dict] = None,
     max_retries: int = -1,
     retry_base_seconds: float = 5.0,
     retry_max_seconds: float = 300.0,
@@ -141,7 +184,7 @@ def run_cmd_with_retry(
 
     while True:
         try:
-            run_cmd(logger, argv, cwd)
+            run_cmd(logger, argv, cwd, env=env)
             return
         except subprocess.CalledProcessError:
             if max_retries >= 0 and failures >= max_retries:
@@ -170,10 +213,20 @@ def make_repo_id(namespace: str, repo_name: str) -> str:
     return f"{ns}/{name}"
 
 
+def _build_env(endpoint: Optional[str]) -> Optional[dict]:
+    norm = normalize_endpoint(endpoint)
+    if not norm:
+        return None
+    env = os.environ.copy()
+    env["HF_ENDPOINT"] = norm
+    return env
+
+
 def ensure_repo_and_upload(
     *,
     cli: str,
     token: Optional[str],
+    endpoint: Optional[str] = None,
     repo_id: str,
     folder: Path,
     repo_type: str,
@@ -195,9 +248,11 @@ def ensure_repo_and_upload(
     ]
     create_argv = add_token_args(create_argv, token)
 
+    cmd_env = _build_env(endpoint)
     run_cmd_with_retry(
         logger,
         create_argv,
+        env=cmd_env,
         max_retries=max_retries,
         retry_base_seconds=retry_base_seconds,
         retry_max_seconds=retry_max_seconds,
@@ -220,6 +275,7 @@ def ensure_repo_and_upload(
         run_cmd_with_retry(
             logger,
             upload_argv,
+            env=cmd_env,
             max_retries=max_retries,
             retry_base_seconds=retry_base_seconds,
             retry_max_seconds=retry_max_seconds,
@@ -261,6 +317,7 @@ def ensure_repo_and_upload(
             run_cmd_with_retry(
                 logger,
                 upload_argv,
+                env=cmd_env,
                 max_retries=max_retries,
                 retry_base_seconds=retry_base_seconds,
                 retry_max_seconds=retry_max_seconds,
@@ -273,6 +330,7 @@ def download_repo(
     *,
     cli: str,
     token: Optional[str],
+    endpoint: Optional[str] = None,
     repo_id: str,
     repo_type: str,
     local_dir: Optional[Path],
@@ -316,6 +374,7 @@ def download_repo(
     run_cmd_with_retry(
         logger,
         argv,
+        env=_build_env(endpoint),
         max_retries=max_retries,
         retry_base_seconds=retry_base_seconds,
         retry_max_seconds=retry_max_seconds,
@@ -348,7 +407,14 @@ def add_common_retry_args(p: argparse.ArgumentParser) -> None:
     )
 
 
-def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+def parse_args(
+    argv: Optional[List[str]] = None,
+    config: Optional[dict] = None,
+) -> argparse.Namespace:
+    cfg = config if config is not None else load_hub_config()
+    default_ns = resolve_namespace(None, cfg)
+    default_ep = resolve_endpoint(None, cfg)
+
     p = argparse.ArgumentParser(
         description="Upload/download Hugging Face Hub repos using hf/huggingface-cli.",
     )
@@ -363,8 +429,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     up.add_argument(
         "--namespace",
-        default=DEFAULT_NAMESPACE,
-        help=f"Hugging Face namespace/user. Default: {DEFAULT_NAMESPACE}.",
+        default=default_ns,
+        help=f"Hugging Face namespace/user. Default: {default_ns} (from configs/hub/hf.yaml).",
+    )
+    up.add_argument(
+        "--endpoint",
+        default=None,
+        help=f"Hugging Face Hub endpoint URL. Default: {default_ep}.",
     )
     up.add_argument(
         "--repo-name",
@@ -374,7 +445,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     up.add_argument(
         "--token",
         default=None,
-        help=f"Hugging Face access token. Else read from env {ENV_TOKEN}; else use local login.",
+        help="Hugging Face access token. Defaults to token in configs/hub/hf.yaml.",
     )
     up.add_argument(
         "--repo-type",
@@ -438,9 +509,14 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="Show what would be downloaded without downloading.",
     )
     down.add_argument(
+        "--endpoint",
+        default=None,
+        help=f"Hugging Face Hub endpoint URL. Default: {default_ep}.",
+    )
+    down.add_argument(
         "--token",
         default=None,
-        help=f"Hugging Face access token. Else read from env {ENV_TOKEN}; else use local login.",
+        help="Hugging Face access token. Defaults to token in configs/hub/hf.yaml.",
     )
     add_common_retry_args(down)
 
@@ -448,14 +524,16 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    args = parse_args(argv)
+    cfg = load_hub_config()
+    args = parse_args(argv, config=cfg)
     logger = _setup_logging(f"hf_{args.command}")
 
     cli = find_hf_cli(logger)
     if not cli:
         return 127
 
-    token = resolve_token(getattr(args, "token", None))
+    token = resolve_token(getattr(args, "token", None), config=cfg)
+    endpoint = resolve_endpoint(getattr(args, "endpoint", None), config=cfg)
 
     try:
         if args.command == "upload":
@@ -464,11 +542,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                 logger.error("Not a directory: %s", folder)
                 return 1
 
+            namespace = resolve_namespace(args.namespace, config=cfg)
+            if not namespace:
+                logger.error("Missing namespace: pass --namespace or set username in %s", CONFIG_PATH)
+                return 1
             base = args.repo_name or folder.name
-            repo_id = make_repo_id(args.namespace, base)
+            repo_id = make_repo_id(namespace, base)
 
             logger.info(
-                "Upload config: repo_id=%s folder=%s repo_type=%s",
+                "Upload config: endpoint=%s repo_id=%s folder=%s repo_type=%s",
+                endpoint,
                 repo_id,
                 folder,
                 args.repo_type,
@@ -477,6 +560,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             ensure_repo_and_upload(
                 cli=cli,
                 token=token,
+                endpoint=endpoint,
                 repo_id=repo_id,
                 folder=folder,
                 repo_type=args.repo_type,
@@ -498,7 +582,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             local_dir = Path(args.local_dir).expanduser().resolve() if args.local_dir else None
 
             logger.info(
-                "Download config: repo_id=%s local_dir=%s repo_type=%s revision=%s",
+                "Download config: endpoint=%s repo_id=%s local_dir=%s repo_type=%s revision=%s",
+                endpoint,
                 repo_id,
                 local_dir,
                 args.repo_type,
@@ -508,6 +593,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             download_repo(
                 cli=cli,
                 token=token,
+                endpoint=endpoint,
                 repo_id=repo_id,
                 repo_type=args.repo_type,
                 local_dir=local_dir,

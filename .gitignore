@@ -68,3 +68,7 @@ dist/
 outputs/
 
 docs/results/figures
+docs/logs
+
+# Local hub credentials and endpoint defaults; never tracked.
+/configs/hub/

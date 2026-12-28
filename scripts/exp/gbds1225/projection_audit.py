@@ -1,4 +1,5 @@
 """Compare full FP32 LoRA gradients with 4096-dimensional storage on 20k windows."""
+import argparse
 import time
 
 import numpy as np
@@ -9,9 +10,10 @@ from torch.nn.functional import normalize
 from chronos_audit import gradient_probe, model
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, save_indices, source_data
 from configs.logger import configure_logger, format_duration
-from formal import read_task
-from run import complete, stage, write_json
-from scoring import ranked_prefix
+from scripts.tools.exp_runtime.formal import read_task
+from model_protocol import MOIRAI_PROJECTION, add_model_argument, config_for
+from scripts.tools.exp_runtime.run import complete, stage, write_json
+from scripts.tools.exp_runtime.scoring import ranked_prefix
 
 
 BATCH = "gbds1225-check1/chronos-projection-20k-v1"
@@ -56,9 +58,13 @@ def comparison(reference, alternative):
 
 
 def main():
-    cfg = configuration()
-    dest = destination(BATCH)
-    logger = configure_logger("gbds1225-projection-audit", PROJECT, "chronos-projection-20k-v1",
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_model_argument(parser)
+    args = parser.parse_args()
+    cfg = config_for(args.model)
+    scoring_batch = BATCH if args.model == "chronos" else MOIRAI_PROJECTION
+    dest = destination(scoring_batch)
+    logger = configure_logger("gbds1225-projection-audit", PROJECT, scoring_batch.split("/")[-1],
                               "config", script_stage_format=True)
     started = time.monotonic()
     logger.info("stage=config output=%s checkpoint=0 fp32_dim=full projected_dim=%d source_rows=20000",
@@ -133,7 +139,7 @@ def main():
                      references=np.asarray(anchors), full=matrices[0],
                      projected_fp32=matrices[1], projected_bf16=matrices[2])
         write_json(dest / "grad_proj_audit.json", dict(
-            batch=BATCH, model_revision=cfg["model_revision"], checkpoint=0,
+            batch=scoring_batch, model_revision=cfg["model_revision"], checkpoint=0,
             full_parameters=probe.projector.total_parameters, projection_dimension=cfg["projection_dimension"],
             reference_scope="One fixed ref evaluation anchor per task", seed=cfg["projection_seed"],
             source_rows=len(rows), sgd_update_dot=descent_dot, self_dot=self_dot,

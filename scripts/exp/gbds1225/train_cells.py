@@ -10,11 +10,12 @@ import torch
 
 from gradient_cache import checkpoint_model, WARMUP
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, source_data
-from data import CombinedPool
+from scripts.tools.exp_runtime.data import CombinedPool
 from configs.logger import configure_logger, format_duration
-from formal import read_task
+from scripts.tools.exp_runtime.formal import read_task
 from random_controls import RQ1_BATCH as RANDOM
-from run import TrackedPool, TrainingRecipe, complete, fine_tune, replace_or_check_json, stage, write_json
+from model_protocol import MOIRAI_WARMUP, add_model_argument, config_for
+from scripts.tools.exp_runtime.run import TrackedPool, TrainingRecipe, complete, fine_tune, replace_or_check_json, stage, write_json
 from zero_shot import evaluate
 
 
@@ -73,10 +74,11 @@ def train(cfg, engine, pool, dest, seed, steps, logger, observe=None, keep=()):
     return stats
 
 
-def load_selection(selection, pool, budget):
+def load_selection(selection, pool, budget, *, allow_short=False):
     with np.load(selection, allow_pickle=False) as file:
         rows = file["rows"]
-        if len(rows) != budget or len(np.unique(rows)) != len(rows):
+        valid_count = 0 < len(rows) <= budget if allow_short else len(rows) == budget
+        if not valid_count or len(np.unique(rows)) != len(rows):
             raise ValueError("Unexpected selection size or repeated candidates")
         np.testing.assert_array_equal(file["ids"], pool.ids[rows])
     return pool.subset(rows)
@@ -101,7 +103,7 @@ def measure(cfg, adapter, engine, cases, offset, preflight, metrics_path, logger
 
 
 def execute(args, dest, logger):
-    cfg = configuration()
+    cfg = config_for(args.model)
     preflight = destination(DATA_BATCH)
     budget = json.loads((preflight / "manifest.json").read_text())["selection_count"]
     history = None
@@ -125,12 +127,12 @@ def execute(args, dest, logger):
             else:
                 if selection is None:
                     selection = destination(RANDOM) / f"uniform-seed-{args.seed}.npz"
-                pool = load_selection(selection, source, budget)
+                pool = load_selection(selection, source, budget, allow_short=args.allow_short_selection)
                 if args.mode == "union":
                     pool = CombinedPool(history, pool)
         adapter, engine = checkpoint_model(cfg, args.point)
     expected = dict(batch=args.batch, task=args.task, method=args.mode, selection=str(selection) if selection else None,
-                    data_batch=DATA_BATCH, model_revision=cfg["model_revision"], warmup_batch=WARMUP,
+                    data_batch=DATA_BATCH, model_revision=cfg["model_revision"], warmup_batch=WARMUP if args.model == "chronos" else MOIRAI_WARMUP,
                     checkpoint=args.point, initial_seed=cfg["warmup_seed"], seed=args.seed,
                     steps=steps, lr=cfg["learning_rate"], batch_size=cfg["batch_size"],
                     micro_batch_size=cfg["micro_batch_size"], optimizer="sgd", momentum=0,
@@ -200,7 +202,10 @@ def main():
     parser.add_argument("--steps", type=int)
     parser.add_argument("--observe", type=int, nargs="*", default=[])
     parser.add_argument("--keep", type=int, nargs="*", default=[])
+    parser.add_argument("--allow-short-selection", action="store_true",
+                        help="Allow nonempty metadata selections smaller than the fixed budget")
     parser.add_argument("--selection", type=lambda value: destination(value))
+    add_model_argument(parser)
     args = parser.parse_args()
     torch.set_num_threads(1)
     dest = destination(f"{args.batch}/{args.cell}")

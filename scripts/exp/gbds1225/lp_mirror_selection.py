@@ -9,9 +9,9 @@ from torch import nn
 from preflight import BATCH as DATA, PROJECT, configuration, destination, save_indices, source_data
 from baselines.lp_mirror.algorithms import LP_MIRROR_REVISION, lp_mirror_scores, official_lp_mirror_classes
 from configs.logger import configure_logger, format_duration
-from formal import read_task
-from run import complete, stage, write_json
-from scoring import ranked_prefix
+from scripts.tools.exp_runtime.formal import read_task
+from scripts.tools.exp_runtime.run import complete, stage, write_json
+from scripts.tools.exp_runtime.scoring import ranked_prefix
 
 
 BATCH = "gbds1225-rq1-1/chronos-lp-mirror-selection-v1"

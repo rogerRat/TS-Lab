@@ -10,7 +10,7 @@ from alignment_report import BATCH as REPORT, csv_write
 from configs.logger import configure_logger, format_duration
 from gradient_cache import BATCH as CACHE
 from preflight import PROJECT, configuration, destination
-from run import complete, stage, write_json
+from scripts.tools.exp_runtime.run import complete, stage, write_json
 
 
 BATCH = "gbds1225-rq3-1/chronos-window-alignment-v1"

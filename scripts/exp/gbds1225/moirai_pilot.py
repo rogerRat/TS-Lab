@@ -10,10 +10,10 @@ from preflight import PROJECT, configuration, destination
 from adapters.foundation import build_adapter
 from configs.logger import configure_logger, format_duration
 from configs.paths import pretrained_model_path
-from formal import read_task
+from scripts.tools.exp_runtime.formal import read_task
 from gbds.experiments.lora import apply_student_lora
 from gbds.experiments.students import adapter_engine
-from run import complete, predict_quantiles, stage, write_json
+from scripts.tools.exp_runtime.run import complete, predict_quantiles, stage, write_json
 
 
 BATCH = "gbds1225-t1/moirai-history-grid-v2"

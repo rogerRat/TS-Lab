@@ -12,8 +12,9 @@ from gradient_cache import BATCH as CACHE
 from preflight import BATCH as DATA_BATCH, PROJECT, configuration, destination, save_indices
 from configs.logger import configure_logger, format_duration
 from random_controls import disjoint_rows
-from run import complete, replace_or_check_json, stage, write_json
-from scoring import ranked_prefix
+from model_protocol import MOIRAI_CACHE, MOIRAI_SCORES, add_model_argument, config_for
+from scripts.tools.exp_runtime.run import complete, replace_or_check_json, stage, write_json
+from scripts.tools.exp_runtime.scoring import ranked_prefix
 
 
 BATCH = "gbds1225-rq1-2/chronos-let-score-v1"
@@ -23,8 +24,8 @@ CANDIDATE_TILE = 16384
 REFERENCE_TILE = 512
 
 
-def decoded(bits):
-    return torch.from_numpy(bits).view(torch.bfloat16).to(device="cuda")
+def decoded(bits, device="cuda"):
+    return torch.from_numpy(bits).view(torch.bfloat16).to(device=device)
 
 
 def source_bank(paths, source_ids, shard_rows, dimension):
@@ -48,12 +49,12 @@ def source_bank(paths, source_ids, shard_rows, dimension):
     return banks, norms
 
 
-def reference_bank(paths, code, expected):
+def reference_bank(paths, code, expected, device="cuda"):
     banks = []
     for path in paths:
         with np.load(path / "history" / f"{code}.npz", allow_pickle=False) as data:
             np.testing.assert_array_equal(data["ids"], expected)
-            banks.append(decoded(data["sketches_bf16"]).float())
+            banks.append(decoded(data["sketches_bf16"], device=device).float())
     norms = [torch.linalg.vector_norm(bank, dim=1) for bank in banks]
     valid = torch.stack([norm > 0 for norm in norms]).all(dim=0)
     if not valid.any():
@@ -120,6 +121,17 @@ def score_single(bank, norm, refs, ref_norm, ref_valid):
     return output
 
 
+def save_trajectory_quota(folder, ids, best):
+    tracks, quota = np.unique(ids[best, 0], return_counts=True)
+    cut = np.searchsorted(ids[:, 0], np.r_[tracks, ids[-1, 0] + 1], side="left")
+    ends = np.searchsorted(ids[:, 0], tracks, side="right")
+    for b in (0, 1, 2):
+        rng = np.random.default_rng(b)
+        rows = np.concatenate([rng.choice(end - first, n, replace=False) + first
+                               for first, end, n in zip(cut[:-1], ends, quota, strict=True)])
+        save_indices(folder / f"trajectory-quota-seed-{b}.npz", rows=rows, ids=ids[rows])
+
+
 def save_selections(folder, ids, scores, budget, interval, seed):
     methods = ("max-cos", "linear-cos", "linear-dot", "point500-max-cos")
     for label, values in zip(methods, scores, strict=True):
@@ -133,14 +145,7 @@ def save_selections(folder, ids, scores, budget, interval, seed):
     ordered = finite[np.lexsort((finite, -scores[0][finite]))]
     unique_window = disjoint_rows(ids, ordered, interval, budget)
     save_indices(folder / "max-cos-nonoverlap.npz", rows=unique_window, ids=ids[unique_window])
-    tracks, quota = np.unique(ids[best, 0], return_counts=True)
-    cut = np.searchsorted(ids[:, 0], np.r_[tracks, ids[-1, 0] + 1], side="left")
-    ends = np.searchsorted(ids[:, 0], tracks, side="right")
-    for b in (0, 1, 2):
-        rng = np.random.default_rng(b)
-        rows = np.concatenate([rng.choice(end - first, n, replace=False) + first
-                               for first, end, n in zip(cut[:-1], ends, quota, strict=True)])
-        save_indices(folder / f"trajectory-quota-seed-{b}.npz", rows=rows, ids=ids[rows])
+    save_trajectory_quota(folder, ids, best)
     rng = np.random.default_rng(seed)
     valid = np.flatnonzero(np.isfinite(scores[3]))
     ordered = valid[np.lexsort((valid, scores[3][valid]))]
@@ -156,17 +161,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--point-zero", action="store_true")
     parser.add_argument("--tasks", type=int, choices=range(1, 33), nargs="+", default=list(range(1, 33)))
+    add_model_argument(parser)
     args = parser.parse_args()
+    if args.model == "moirai" and args.point_zero:
+        parser.error("The Moirai formal design uses the two warmed score checkpoints.")
     torch.set_num_threads(1)
     # TF32 inputs represent decoded BF16 values exactly, with FP32 accumulation.
     torch.backends.cuda.matmul.allow_tf32 = True
     started = time.monotonic()
-    cfg = configuration()
+    cfg = config_for(args.model)
     preflight = destination(DATA_BATCH)
     batch = ZERO_BATCH if args.point_zero else BATCH
+    if args.model == "moirai":
+        batch = MOIRAI_SCORES
     points = (0,) if args.point_zero else POINTS
     output = destination(batch)
-    cache = destination(CACHE)
+    cache_batch = CACHE if args.model == "chronos" else MOIRAI_CACHE
+    cache = destination(cache_batch)
     paths = [cache / f"ckpt-{p}" for p in points]
     if not all((path / ".complete").is_file() for path in paths):
         raise RuntimeError("Source and reference caches are required before scoring")
@@ -177,10 +188,11 @@ def main():
     with (output / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         replace_or_check_json(output / "manifest.json", dict(
-            batch=batch, cache=CACHE, points=list(points), data_batch=DATA_BATCH,
+            batch=batch, cache=cache_batch, points=list(points), data_batch=DATA_BATCH,
             reference="full_safe_history", budget=report["selection_count"], seed=cfg["projection_seed"],
             methods=["point0-max-cos"] if args.point_zero else
-            ["max-cos", "linear-cos", "linear-dot", "point500-max-cos"],
+            ["max-cos", "linear-cos", "linear-dot", "point500-max-cos"] if args.model == "chronos" else
+            ["max-cos", "linear-cos", "linear-dot"],
             stored_input="bf16", score="fp32"))
         waiting = [n for n in args.tasks if not (output / f"{n:02d}" / ".complete").is_file()]
         if not waiting:
@@ -222,8 +234,17 @@ def main():
                         values = vector[None, :]
                     else:
                         values = score(banks, norms, refs, scales, valid)
-                        save_selections(folder, ids, values, report["selection_count"],
-                                        cfg["context"] + cfg["horizon"], cfg["projection_seed"])
+                        if args.model == "chronos":
+                            save_selections(folder, ids, values, report["selection_count"],
+                                            cfg["context"] + cfg["horizon"], cfg["projection_seed"])
+                        else:
+                            for method, vector in zip(("max-cos", "linear-cos", "linear-dot"), values[:3], strict=True):
+                                if np.isfinite(vector).sum() < report["selection_count"]:
+                                    raise ValueError(f"Insufficient eligible Moirai gradients for {method}")
+                                selected = ranked_prefix(vector, report["selection_count"])
+                                save_indices(folder / f"{method}.npz", rows=selected, ids=ids[selected])
+                            max_rows = ranked_prefix(values[0], report["selection_count"])
+                            save_trajectory_quota(folder, ids, max_rows)
                     del refs, scales, valid
                     save_indices(folder / "scores.npz", scores=values)
                     write_json(folder / "scoring.json", dict(

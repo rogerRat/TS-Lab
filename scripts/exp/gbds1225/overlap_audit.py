@@ -8,8 +8,8 @@ import numpy as np
 from preflight import PROJECT, configuration, destination
 from configs.logger import configure_logger, format_duration
 from configs.paths import project_path
-from formal import read_task
-from run import complete, stage, write_json
+from scripts.tools.exp_runtime.formal import read_task
+from scripts.tools.exp_runtime.run import complete, stage, write_json
 
 
 BATCH = "gbds1225-check1/exact-containment-v1"
