@@ -1,3 +1,6 @@
+# Source definition aligned to configs/data/src_8192.yaml.
+# Keep the legacy source key for existing readers.
+source_contract: configs/data/src_8192.yaml
 source: data/src/shard_dataset/src-8192
 time_revision: 83e3d0b3be28d11c7182bffcc1892d19b36c4da1
 time_root: data/bench/time/v1-lead-trev

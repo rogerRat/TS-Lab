@@ -1,0 +1,53 @@
+status: pending_t3_and_user_confirmation
+protocol: gbds1225
+pilot_pool: outputs/gbds1225/gbds1225-check1/data-contract-v1/subpool_20k.npz
+pilot_tasks: [7, 3, 25, 9]
+methods:
+  projected_influence:
+    pilot_damping_relative_to_mean_fisher_diagonal: [0.0001, 0.001, 0.01]
+    full_damping_relative_to_mean_fisher_diagonal: null
+    projection: frozen_countsketch_4096
+    checkpoints: [100, 500]
+    score: source_side_l_relatif
+    source: https://arxiv.org/abs/2405.13954
+  loss_guided:
+    reference: zero_shot_native_quantile_loss
+    source_stratum: source_and_subset
+    keep_interval: centered_at_median
+    budget_allocation: proportional_largest_remainder
+    source: https://arxiv.org/abs/2609.37255
+  rds_plus:
+    layer: final_encoder_context
+    pooling: linearly_increasing_position_weights_over_observed_patches
+    distance: cosine
+    selector: unique_round_robin
+    source: https://arxiv.org/abs/2503.01807
+  ts_attr:
+    distance: source_standardized_euclidean
+    selector: unique_round_robin_nearest_neighbors
+    attributes:
+      - mean
+      - std
+      - skew
+      - excess_kurtosis
+      - observed_fraction
+      - trend_correlation
+      - acf_1
+      - acf_24
+      - acf_96
+      - mean_absolute_change
+      - spectral_entropy
+      - dominant_frequency
+      - low_frequency_power
+      - high_frequency_power
+    source: https://doi.org/10.1109/ICASSP55912.2026.11462456
+  lp_mirror:
+    proxy_epochs: 1
+    proxy_batch: 4096
+    proxy_lr: 0.01
+    adapt_epochs: 1
+    adapt_batch: 256
+    adapt_lr: 0.001
+    max_reference_windows: 4096
+    padding: mean_imputation_after_trajectory_standardization
+    source: https://www.nature.com/articles/s41598-026-43645-y

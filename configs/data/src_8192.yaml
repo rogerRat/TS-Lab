@@ -1,0 +1,22 @@
+notice: CRITICAL FROZEN CONFIGURATION - DO NOT DELETE OR MODIFY WITHOUT USER APPROVAL
+status: frozen
+name: src-8192
+dataset_path: data/src/shard_dataset/src-8192
+manifest_path: data/src/shard_dataset/src-8192/manifest.json
+trajectories: 8192
+context: 1024
+horizon: 64
+source_stride: 128
+complete_source_windows: 1430533
+short_trajectory_padding_windows: 1297
+total_source_windows: 1431830
+selection_percent: 1
+selection_count: 14318
+source_balanced:
+  sampling: uniform_without_replacement_within_library
+  policy: Retain all available UTSD windows and split the remaining budget equally across the other three libraries.
+  quotas:
+    chronos: 4244
+    lotsa: 4244
+    monash: 4244
+    utsd: 1586

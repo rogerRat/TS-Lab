@@ -1,0 +1,134 @@
+{
+  "notice": "CRITICAL FROZEN CONFIGURATION - DO NOT DELETE OR MODIFY WITHOUT USER APPROVAL",
+  "status": "frozen",
+  "tasks": {
+    "01": {
+      "task": "Finland_Traffic/15T",
+      "group": "Finland_Traffic/15T"
+    },
+    "02": {
+      "task": "Water_Quality_Darwin/15T",
+      "group": "Water_Quality_Darwin/15T"
+    },
+    "03": {
+      "task": "time/current_velocity/5T",
+      "group": "current_velocity"
+    },
+    "04": {
+      "task": "fev/001-proenfo_gfc12",
+      "group": "proenfo"
+    },
+    "05": {
+      "task": "time/current_velocity/10T",
+      "group": "current_velocity"
+    },
+    "06": {
+      "task": "fev/002-proenfo_gfc14",
+      "group": "proenfo"
+    },
+    "07": {
+      "task": "time/CPHL/H",
+      "group": "time/CPHL/H"
+    },
+    "08": {
+      "task": "fev/003-proenfo_gfc17",
+      "group": "proenfo"
+    },
+    "09": {
+      "task": "time/Coastal_T_S/5T",
+      "group": "coastal_t_s"
+    },
+    "10": {
+      "task": "fev/008-entsoe_15T",
+      "group": "entsoe"
+    },
+    "11": {
+      "task": "time/Coastal_T_S/15T",
+      "group": "coastal_t_s"
+    },
+    "12": {
+      "task": "fev/009-entsoe_30T",
+      "group": "entsoe"
+    },
+    "13": {
+      "task": "time/Coastal_T_S/20T",
+      "group": "coastal_t_s"
+    },
+    "14": {
+      "task": "fev/010-entsoe_1H",
+      "group": "entsoe"
+    },
+    "15": {
+      "task": "time/Coastal_T_S/H",
+      "group": "coastal_t_s"
+    },
+    "16": {
+      "task": "fev/011-epf_be",
+      "group": "epf"
+    },
+    "17": {
+      "task": "time/SG_PM25/H",
+      "group": "time/SG_PM25/H"
+    },
+    "18": {
+      "task": "fev/012-epf_de",
+      "group": "epf"
+    },
+    "19": {
+      "task": "time/NE_China_Wind/H",
+      "group": "time/NE_China_Wind/H"
+    },
+    "20": {
+      "task": "fev/013-epf_fr",
+      "group": "epf"
+    },
+    "21": {
+      "task": "time/Australia_Solar/H",
+      "group": "time/Australia_Solar/H"
+    },
+    "22": {
+      "task": "fev/014-epf_np",
+      "group": "epf"
+    },
+    "23": {
+      "task": "time/epf_electricity_price/H",
+      "group": "epf"
+    },
+    "24": {
+      "task": "fev/015-epf_pjm",
+      "group": "epf"
+    },
+    "25": {
+      "task": "time/OpenElectricity_NEM/5T",
+      "group": "time/OpenElectricity_NEM/5T"
+    },
+    "26": {
+      "task": "fev/026-favorita_stores_1D",
+      "group": "favorita"
+    },
+    "27": {
+      "task": "time/EWELD_Load/15T",
+      "group": "time/EWELD_Load/15T"
+    },
+    "28": {
+      "task": "fev/029-favorita_transactions_1D",
+      "group": "favorita"
+    },
+    "29": {
+      "task": "time/Port_Activity/D",
+      "group": "time/Port_Activity/D"
+    },
+    "30": {
+      "task": "fev/032-solar_with_weather_15T",
+      "group": "solar_with_weather"
+    },
+    "31": {
+      "task": "time/Crypto/D",
+      "group": "time/Crypto/D"
+    },
+    "32": {
+      "task": "fev/033-solar_with_weather_1H",
+      "group": "solar_with_weather"
+    }
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "notice": "CRITICAL FROZEN CONFIGURATION - DO NOT DELETE OR MODIFY WITHOUT USER APPROVAL",
+  "status": "frozen",
+  "source_manifest": "data/src/shard_dataset/src-8192/manifest.json",
+  "summary": {
+    "total_windows": 1431830,
+    "target_coarse_domains": [
+      "energy",
+      "environment",
+      "finance",
+      "retail",
+      "transport"
+    ],
+    "coarse_domain_totals": {
+      "energy": {
+        "windows": 733020,
+        "pool_share": 0.511946250602376,
+        "pool_percent": 51.1946250602376
+      },
+      "environment": {
+        "windows": 121190,
+        "pool_share": 0.08463993630528764,
+        "pool_percent": 8.463993630528764
+      },
+      "finance": {
+        "windows": 622,
+        "pool_share": 0.000434409112813672,
+        "pool_percent": 0.0434409112813672
+      },
+      "retail": {
+        "windows": 1561,
+        "pool_share": 0.0010902132236368842,
+        "pool_percent": 0.10902132236368843
+      },
+      "transport": {
+        "windows": 563231,
+        "pool_share": 0.3933644357221178,
+        "pool_percent": 39.336443572211785
+      },
+      "unknown": {
+        "windows": 7877,
+        "pool_share": 0.005501351417416872,
+        "pool_percent": 0.5501351417416872
+      },
+      "web": {
+        "windows": 4329,
+        "pool_share": 0.003023403616351103,
+        "pool_percent": 0.3023403616351103
+      }
+    },
+    "frequency_bin_totals": {
+      "1H": {
+        "windows": 430206,
+        "pool_share": 0.3004588533554961,
+        "pool_percent": 30.04588533554961
+      },
+      "<1H": {
+        "windows": 872570,
+        "pool_share": 0.6094089382119385,
+        "pool_percent": 60.94089382119385
+      },
+      ">=1D": {
+        "windows": 127468,
+        "pool_share": 0.08902453503558383,
+        "pool_percent": 8.902453503558384
+      },
+      "unknown": {
+        "windows": 1586,
+        "pool_share": 0.0011076733969814852,
+        "pool_percent": 0.11076733969814852
+      }
+    },
+    "source_only_domains": [
+      "web"
+    ],
+    "unknown_exclusions": {
+      "Meta-Domain": {
+        "windows": 7877,
+        "pool_share": 0.005501351417416872,
+        "pool_percent": 0.5501351417416872,
+        "subsets": {
+          "chronos/m4_daily": {
+            "windows": 5958,
+            "pool_share": 0.004161108511485302
+          },
+          "chronos/m4_hourly": {
+            "windows": 333,
+            "pool_share": 0.00023256950895008486
+          },
+          "utsd/UTSD-1G": {
+            "windows": 1586,
+            "pool_share": 0.0011076733969814852
+          }
+        }
+      },
+      "Meta-Freq": {
+        "windows": 1586,
+        "pool_share": 0.0011076733969814852,
+        "pool_percent": 0.11076733969814852,
+        "subsets": {
+          "utsd/UTSD-1G": {
+            "windows": 1586,
+            "pool_share": 0.0011076733969814852
+          }
+        }
+      }
+    },
+    "insufficient_budget": {
+      "selection_count": 14318,
+      "windows": {
+        "retail": 1561,
+        "finance": 622
+      },
+      "policy": "Retain every eligible window, train for 1000 steps with replacement, and log the number of unique windows."
+    }
+  },
+  "classification": "User-confirmed subset metadata; mixed or unresolved values are unknown.",
+  "frequency_bins": [
+    "<1H",
+    "1H",
+    ">=1D"
+  ],
+  "subsets": {
+    "chronos/electricity_15min": {
+      "domain": "energy",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 293834
+    },
+    "chronos/exchange_rate": {
+      "domain": "finance",
+      "frequency": ">=1D",
+      "trajectories": 8,
+      "windows": 408
+    },
+    "chronos/m4_daily": {
+      "domain": "unknown",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 5958
+    },
+    "chronos/m4_hourly": {
+      "domain": "unknown",
+      "frequency": "1H",
+      "trajectories": 333,
+      "windows": 333
+    },
+    "chronos/m5": {
+      "domain": "retail",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 1561
+    },
+    "chronos/mexico_city_bikes": {
+      "domain": "transport",
+      "frequency": "1H",
+      "trajectories": 333,
+      "windows": 199320
+    },
+    "chronos/monash_australian_electricity": {
+      "domain": "energy",
+      "frequency": "<1H",
+      "trajectories": 5,
+      "windows": 8987
+    },
+    "chronos/monash_electricity_hourly": {
+      "domain": "energy",
+      "frequency": "1H",
+      "trajectories": 321,
+      "windows": 63558
+    },
+    "chronos/monash_fred_md": {
+      "domain": "finance",
+      "frequency": ">=1D",
+      "trajectories": 107,
+      "windows": 107
+    },
+    "chronos/monash_london_smart_meters": {
+      "domain": "energy",
+      "frequency": "<1H",
+      "trajectories": 70,
+      "windows": 11531
+    },
+    "chronos/monash_pedestrian_counts": {
+      "domain": "transport",
+      "frequency": "1H",
+      "trajectories": 66,
+      "windows": 23947
+    },
+    "chronos/monash_temperature_rain": {
+      "domain": "environment",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 333
+    },
+    "chronos/monash_traffic": {
+      "domain": "transport",
+      "frequency": "1H",
+      "trajectories": 333,
+      "windows": 42957
+    },
+    "chronos/monash_weather": {
+      "domain": "environment",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 35488
+    },
+    "chronos/solar": {
+      "domain": "energy",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 270729
+    },
+    "chronos/solar_1h": {
+      "domain": "energy",
+      "frequency": "1H",
+      "trajectories": 333,
+      "windows": 19980
+    },
+    "chronos/taxi_30min": {
+      "domain": "transport",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 1180
+    },
+    "chronos/uber_tlc_hourly": {
+      "domain": "transport",
+      "frequency": "1H",
+      "trajectories": 262,
+      "windows": 6812
+    },
+    "chronos/ushcn_daily": {
+      "domain": "environment",
+      "frequency": ">=1D",
+      "trajectories": 26,
+      "windows": 4464
+    },
+    "chronos/weatherbench_daily": {
+      "domain": "environment",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 35298
+    },
+    "chronos/weatherbench_weekly": {
+      "domain": "environment",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 2664
+    },
+    "chronos/wiki_daily_100k": {
+      "domain": "web",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 4329
+    },
+    "chronos/wind_farms_hourly": {
+      "domain": "energy",
+      "frequency": "1H",
+      "trajectories": 11,
+      "windows": 203
+    },
+    "lotsa/PEMS03": {
+      "domain": "transport",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 65601
+    },
+    "lotsa/PEMS04": {
+      "domain": "transport",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 41625
+    },
+    "lotsa/PEMS07": {
+      "domain": "transport",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 70929
+    },
+    "lotsa/PEMS08": {
+      "domain": "transport",
+      "frequency": "<1H",
+      "trajectories": 333,
+      "windows": 43956
+    },
+    "monash/australian_electricity_demand": {
+      "domain": "energy",
+      "frequency": "<1H",
+      "trajectories": 5,
+      "windows": 8987
+    },
+    "monash/fred_md": {
+      "domain": "finance",
+      "frequency": ">=1D",
+      "trajectories": 107,
+      "windows": 107
+    },
+    "monash/oikolab_weather": {
+      "domain": "environment",
+      "frequency": "1H",
+      "trajectories": 8,
+      "windows": 6192
+    },
+    "monash/pedestrian_counts": {
+      "domain": "transport",
+      "frequency": "1H",
+      "trajectories": 66,
+      "windows": 23947
+    },
+    "monash/solar_10_minutes": {
+      "domain": "energy",
+      "frequency": "<1H",
+      "trajectories": 137,
+      "windows": 55211
+    },
+    "monash/traffic_hourly": {
+      "domain": "transport",
+      "frequency": "1H",
+      "trajectories": 333,
+      "windows": 42957
+    },
+    "monash/weather": {
+      "domain": "environment",
+      "frequency": ">=1D",
+      "trajectories": 333,
+      "windows": 36751
+    },
+    "utsd/UTSD-1G": {
+      "domain": "unknown",
+      "frequency": "unknown",
+      "trajectories": 333,
+      "windows": 1586
+    }
+  }
+}
