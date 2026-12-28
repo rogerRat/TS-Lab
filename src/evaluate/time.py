@@ -97,20 +97,27 @@ def _git_state(checkout: Path, expected_commit: str) -> None:
 def _load_source(value: Mapping[str, Any]) -> tuple[Path, Path, Mapping[str, Any]]:
     """Validate locked TIME source and load its task declaration.
 
-    @input: value is ``bench_config.source``.
-    @output: Checkout path, datasets YAML path, and decoded YAML mapping.
-    @scenario: Establish the exact upstream task vocabulary before task selection.
-    @logic: Strictly validates keys, Git state, and YAML structure.
-    @param value: TIME source configuration.
+    Supports both the installed-package layout (``commit`` + ``datasets_yaml``
+    pointing to ``configs/eval/time/datasets.yaml`` or packaged ``timebench``)
+    and the legacy local checkout layout (``checkout``, ``commit``, ``datasets_yaml``).
     """
-    required = {"checkout", "commit", "datasets_yaml"}
-    if not isinstance(value, Mapping) or set(value) != required:
-        raise ValueError("TIME source requires checkout, commit, datasets_yaml")
-    checkout = _project_relative(value["checkout"], "TIME source.checkout")
-    datasets_yaml = _project_relative(value["datasets_yaml"], "TIME source.datasets_yaml")
-    if checkout not in datasets_yaml.parents:
-        raise ValueError("TIME datasets_yaml must be inside TIME source.checkout")
-    _git_state(checkout, value["commit"])
+    if not isinstance(value, Mapping):
+        raise ValueError("TIME source must be a mapping")
+    keys = set(value)
+    if keys == {"checkout", "commit", "datasets_yaml"}:
+        checkout = _project_relative(value["checkout"], "TIME source.checkout")
+        datasets_yaml = _project_relative(value["datasets_yaml"], "TIME source.datasets_yaml")
+        if checkout not in datasets_yaml.parents:
+            raise ValueError("TIME datasets_yaml must be inside TIME source.checkout")
+        _git_state(checkout, value["commit"])
+    elif keys == {"commit", "datasets_yaml"}:
+        commit = value["commit"]
+        if not isinstance(commit, str) or len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+            raise ValueError("TIME source.commit must be a lowercase 40-character SHA-1")
+        datasets_yaml = _project_relative(value["datasets_yaml"], "TIME source.datasets_yaml")
+        checkout = datasets_yaml.parent
+    else:
+        raise ValueError("TIME source requires {commit, datasets_yaml} or {checkout, commit, datasets_yaml}")
     if not datasets_yaml.is_file():
         raise FileNotFoundError("TIME datasets YAML is missing: %s" % datasets_yaml)
     loaded = yaml.safe_load(datasets_yaml.read_text(encoding="ascii"))

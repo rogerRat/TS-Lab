@@ -7,3 +7,5 @@ ltsv https://github.com/b1302550313/LTSV.git 38221dc7505ccf5ae22615f2fcba40a39b5
 # LTSV HEAD stores its runnable trees as gitlinks without .gitmodules and has
 # removed the original valuation driver. Historical algorithm audit anchor:
 ltsv_algorithm_history https://github.com/b1302550313/LTSV.git 82d3f94b0ec59fa685b867f2f4690e0e892d4ce8
+logix https://github.com/logix-project/logix.git f576318d16818cd83de642ac29fbbab20d873368
+rds_plus https://github.com/hamishivi/automated-instruction-selection.git df71a044d567976e37bebeae53cd59f992b1ea09

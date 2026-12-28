@@ -1,0 +1,27 @@
+# Model-specific runtime for the Moirai 2.0 profile (pinned from verified gbds-moirai2).
+torch==2.4.1+cu121
+uni2ts==2.0.0
+transformers==4.45.2
+accelerate==1.15.0
+peft==0.13.2
+gluonts==0.14.4
+datasets==2.17.1
+fsspec==2023.10.0
+huggingface_hub==0.36.2
+lightning==2.6.6
+pytorch-lightning==2.6.6
+torchmetrics==1.9.0
+einops==0.7.0
+hydra-core==1.3.0
+omegaconf==2.3.1
+jax==0.6.1
+jaxlib==0.6.1
+jaxtyping==0.2.38
+numpy==1.26.4
+pandas==2.1.4
+scipy==1.11.4
+pyarrow==25.0.1
+PyYAML==6.0.3
+safetensors==0.8.0
+tensorboard==2.21.0
+tqdm==4.70.1

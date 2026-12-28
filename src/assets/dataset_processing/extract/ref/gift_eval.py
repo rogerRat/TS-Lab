@@ -21,8 +21,8 @@ def _save_records(records, destination: Path) -> tuple[int, int]:
 
 
 def _records(data_root: Path, name: str, term: str) -> tuple[list[dict], int, int]:
-    from configs.paths import PROJECT_ROOT
-    source_root = PROJECT_ROOT / "third_parties" / "gift-eval" / "src"
+    from configs.paths import third_party_repo
+    source_root = third_party_repo("gift-eval") / "src"
     sys.path.insert(0, str(source_root))
     from gift_eval.data import Dataset
 

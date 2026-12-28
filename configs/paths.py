@@ -14,6 +14,7 @@ SOURCE_RAW_DATA = PROJECT_ROOT / "data" / "src" / "raw"
 SOURCE_SHARD_DATA = PROJECT_ROOT / "data" / "src" / "shard_dataset"
 REFERENCE_SHARD_DATA = PROJECT_ROOT / "data" / "ref" / "shard_dataset"
 DATA_DIR = PROJECT_ROOT / "data"
+THIRD_PARTIES = PROJECT_ROOT / "third_parties"
 PRETRAINED_MODELS_DIR = PROJECT_ROOT / "cache" / "pretrained_models"
 FEATURES_DIR = PROJECT_ROOT / "data" / "features"
 TRAIN_OUTPUTS = PROJECT_ROOT / "outputs" / "train"
@@ -104,3 +105,36 @@ def pretrained_model_path(value: str | Path) -> Path:
     if not _is_within(path, PRETRAINED_MODELS_DIR.resolve()):
         raise ValueError("pretrained model must be below %s: %s" % (PRETRAINED_MODELS_DIR, path))
     return path
+
+
+def third_party_repo(
+    name: str,
+    *,
+    expected_commit: str | None = None,
+    env_var: str | None = None,
+) -> Path:
+    """Resolve a read-only Option-A raw source repository under third_parties/."""
+    import os
+    import subprocess
+
+    raw = os.environ.get(env_var) if env_var else None
+    root = Path(raw).resolve() if raw else (THIRD_PARTIES / name).resolve()
+    if not root.is_dir():
+        raise FileNotFoundError(
+            "Third-party raw source checkout missing: %s (expected under %s)"
+            % (name, root)
+        )
+    if expected_commit is not None:
+        if not (root / ".git").exists():
+            raise FileNotFoundError(
+                "Third-party checkout is not a git repository: %s" % root
+            )
+        head = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+        ).strip()
+        if head != expected_commit:
+            raise RuntimeError(
+                "Third-party checkout %s is at %s, expected %s"
+                % (name, head, expected_commit)
+            )
+    return root

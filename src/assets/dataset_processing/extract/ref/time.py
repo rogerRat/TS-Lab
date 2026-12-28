@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import Callable, Mapping
 
@@ -20,9 +19,6 @@ def _save_records(records, destination: Path) -> tuple[int, int]:
 
 
 def _records(data_root: Path, dataset_name: str, terms: list[str], declaration: Mapping) -> tuple[list[dict], int, int]:
-    from configs.paths import PROJECT_ROOT
-    source_root = PROJECT_ROOT / "third_parties" / "TIME" / "src"
-    sys.path.insert(0, str(source_root))
     from timebench.evaluation.data import Dataset
 
     settings = declaration["datasets"][dataset_name]

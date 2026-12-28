@@ -1,0 +1,2 @@
+# Moirai 2.0 environment composition.
+-r third_parties/model/moirai2-requirements.txt

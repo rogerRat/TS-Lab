@@ -30,10 +30,23 @@ from gbds.core import TimeSeriesFragment
 from .metrics import history_seasonal_scale
 from .tasks import TaskData, TaskSpec
 
-from configs.paths import PROJECT_ROOT
+from configs.paths import CONFIGS, PROJECT_ROOT
+
+
+def _resolve_time_datasets_yaml() -> Path:
+    try:
+        import timebench
+        packaged = Path(timebench.__file__).resolve().parent / "config" / "datasets.yaml"
+        if packaged.is_file():
+            return packaged
+    except ImportError:
+        pass
+    return CONFIGS / "eval" / "time" / "datasets.yaml"
+
+
 TIME_CHECKOUT = PROJECT_ROOT / "third_parties" / "TIME"
 TIME_COMMIT = "b6e7ba9862acb9233c8c55b314c1777052c420ff"
-TIME_DATASETS_YAML = TIME_CHECKOUT / "src" / "timebench" / "config" / "datasets.yaml"
+TIME_DATASETS_YAML = _resolve_time_datasets_yaml()
 TIME_DATA_REVISION = "83e3d0b3be28d11c7182bffcc1892d19b36c4da1"
 TIME_DATA_ROOT = (PROJECT_ROOT / "data" / "bench" / "time" / TIME_DATA_REVISION
                   / "dataset")

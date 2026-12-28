@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 usage() {
-    echo 'Usage: bash _install.sh [--env main|timesfm|timemoe|sundial|timerxl|time|all] [--verify-only]'
-    echo 'Default: all six environments. Requires conda, git and a data disk.'
+    echo 'Usage: bash _install.sh [--env main|moirai2|timesfm|timemoe|sundial|timerxl|time|all] [--verify-only]'
+    echo 'Default: all seven environments. Requires conda, git and a data disk.'
 }
 run_python() { conda run --no-capture-output -n "$ENV_NAME" python "$@"; }
 run_pip() { run_python -m pip "$@"; }
@@ -18,12 +18,30 @@ network_git() (
     git "$@"
 )
 
+checkout_cached_repo() {
+    local name="$1" url="$2" revision="$3" stored
+    stored="$GBDS_INSTALL_ROOT/cache/git_repos/$name"
+    mkdir -p "$GBDS_INSTALL_ROOT/cache/git_repos"
+    if [[ ! -e "$stored" ]]; then
+        network_git -c http.version=HTTP/1.1 clone "$url" "$stored"
+    fi
+    [[ -d "$stored/.git" ]] || { echo "Not a checkout: $stored" >&2; return 1; }
+    [[ -z "$(git -C "$stored" status --porcelain --untracked-files=all)" ]] || {
+        echo "Refusing modified cache checkout: $stored" >&2; return 1;
+    }
+    if [[ "$(git -C "$stored" rev-parse HEAD)" != "$revision" ]]; then
+        network_git -C "$stored" -c http.version=HTTP/1.1 fetch origin "$revision"
+        git -C "$stored" checkout --detach "$revision"
+    fi
+    [[ "$(git -C "$stored" rev-parse HEAD)" == "$revision" ]]
+}
+
 checkout_source() {
     local name="$1" url="$2" revision="$3" target stored
     target="$PROJECT_ROOT/third_parties/$name"
     stored="$GBDS_INSTALL_ROOT/third_parties/$name"
     if [[ ! -e "$target" && ! -L "$target" ]]; then
-        [[ -e "$stored" ]] || network_git clone "$url" "$stored"
+        [[ -e "$stored" ]] || network_git -c http.version=HTTP/1.1 clone "$url" "$stored"
         [[ -d "$stored/.git" ]] || { echo "Not a checkout: $stored" >&2; return 1; }
         ln -s "$stored" "$target"
     fi
@@ -32,7 +50,7 @@ checkout_source() {
         echo "Refusing modified checkout: $target" >&2; return 1;
     }
     if [[ "$(git -C "$target" rev-parse HEAD)" != "$revision" ]]; then
-        network_git -C "$target" fetch origin "$revision"
+        network_git -C "$target" -c http.version=HTTP/1.1 fetch origin "$revision"
         git -C "$target" checkout --detach "$revision"
     fi
     [[ "$(git -C "$target" rev-parse HEAD)" == "$revision" ]]
@@ -55,8 +73,8 @@ install_sources() {
     while read -r name url revision extra; do
         [[ -z "$name" || "$name" == \#* ]] && continue
         [[ -n "$url" && -n "$revision" && -z "$extra" ]] || return 1
-        checkout_source "$name" "$url" "$revision"
-        run_pip install --no-deps --no-build-isolation "$PROJECT_ROOT/third_parties/$name"
+        checkout_cached_repo "$name" "$url" "$revision"
+        run_pip install --no-deps --no-build-isolation "$GBDS_INSTALL_ROOT/cache/git_repos/$name"
     done < "$PROJECT_ROOT/requ/$lock"
 }
 
@@ -66,13 +84,24 @@ install_profile() {
     fi
     run_python -c 'import sys; assert sys.version_info[:2] == (3, 10), sys.version'
     # Resolve CUDA libraries too; --no-deps breaks a fresh environment.
-    run_pip install --extra-index-url "$PYTORCH_INDEX_URL" 'torch==2.7.1+cu128'
-    run_pip install 'setuptools>=68' wheel -r "$PROJECT_ROOT/requ/$REQUIREMENTS"
+    if [[ "$PROFILE" == moirai2 ]]; then
+        run_pip install --extra-index-url https://download.pytorch.org/whl/cu121 'torch==2.4.1+cu121'
+        run_pip install 'setuptools>=68' wheel --extra-index-url https://download.pytorch.org/whl/cu121 -r "$PROJECT_ROOT/requ/$REQUIREMENTS"
+    else
+        run_pip install --extra-index-url "$PYTORCH_INDEX_URL" 'torch==2.7.1+cu128'
+        run_pip install 'setuptools>=68' wheel -r "$PROJECT_ROOT/requ/$REQUIREMENTS"
+    fi
     run_pip install --no-deps --no-build-isolation -e "$PROJECT_ROOT"
     case "$PROFILE" in
         main)
             install_sources third_parties/model/chronos.lock
             install_sources third_parties/bench/fev.lock
+            local lp_name lp_url lp_rev lx_name lx_url lx_rev
+            read -r lp_name lp_url lp_rev < <(awk '$1 == "lp_mirror"' "$PROJECT_ROOT/requ/third_parties/bench/baselines.lock")
+            checkout_source LP_Mirror "$lp_url" "$lp_rev"
+            read -r lx_name lx_url lx_rev < <(awk '$1 == "logix"' "$PROJECT_ROOT/requ/third_parties/bench/baselines.lock")
+            checkout_cached_repo logix "$lx_url" "$lx_rev"
+            run_pip install --no-deps --no-build-isolation "$GBDS_INSTALL_ROOT/cache/git_repos/logix"
             ;;
         time)
             install_sources third_parties/bench/time.lock
@@ -99,11 +128,12 @@ profile = sys.argv[1]
 modules = {
     "main": ["chronos", "fev", "numpy", "pandas", "pyarrow", "scipy", "faiss",
              "ot", "threadpoolctl", "umap", "tensorboard", "matplotlib", "plotly", "kaleido", "gbds", "tsl",
-             "gbds.static_selection", "scripts.tools.select_static", "peft"],
+             "gbds.static_selection", "scripts.tools.select_static", "peft", "logix"],
     "timesfm": ["timesfm3", "faiss", "scipy", "yaml", "plotly", "kaleido", "gbds", "peft"],
     "timemoe": ["faiss", "scipy", "yaml", "plotly", "kaleido", "gbds"],
     "sundial": ["faiss", "scipy", "yaml", "plotly", "kaleido", "gbds"],
     "timerxl": ["faiss", "scipy", "yaml", "plotly", "kaleido", "gbds", "peft"],
+    "moirai2": ["uni2ts", "uni2ts.model.moirai2", "peft", "transformers", "gbds"],
     "time": ["timebench", "timebench.evaluation.data", "chronos"],
 }
 for module in modules[profile]:
@@ -116,7 +146,8 @@ if profile == "timesfm":
 if profile in ("timemoe", "sundial", "timerxl"):
     import transformers
     assert transformers.__version__ == "4.40.1"
-assert torch.__version__ == "2.7.1+cu128", torch.__version__
+expected_torch = "2.4.1+cu121" if profile == "moirai2" else "2.7.1+cu128"
+assert torch.__version__ == expected_torch, torch.__version__
 if torch.cuda.is_available():
     x = torch.randn(32, 32, device="cuda")
     (x @ x).sum().item()
@@ -148,7 +179,7 @@ main() {
             *) usage >&2; return 2 ;;
         esac
     done
-    case "$selection" in all|main|timesfm|timemoe|sundial|timerxl|time) ;; *) usage >&2; return 2 ;; esac
+    case "$selection" in all|main|moirai2|timesfm|timemoe|sundial|timerxl|time) ;; *) usage >&2; return 2 ;; esac
     if ! command -v conda >/dev/null && [[ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]]; then
         source "$HOME/miniconda3/etc/profile.d/conda.sh"
     fi
@@ -188,7 +219,7 @@ main() {
         echo "Installation log: $logfile"
     fi
     cd "$PROJECT_ROOT"
-    local profiles=(main timesfm timemoe sundial timerxl time)
+    local profiles=(main moirai2 timesfm timemoe sundial timerxl time)
     [[ "$selection" == all ]] || profiles=("$selection")
     local PROFILE ENV_NAME REQUIREMENTS
     for PROFILE in "${profiles[@]}"; do

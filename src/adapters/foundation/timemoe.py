@@ -16,8 +16,12 @@ SOURCE_REVISION = "67460eb4af69eeed5fa86e591846cb0ae0744c26"
 
 
 def official_classes():
-    from configs.paths import PROJECT_ROOT
-    root = Path(os.environ.get("GBDS_TIMEMOE_SOURCE", PROJECT_ROOT / "third_parties/Time-MoE-pinned")).resolve()
+    from configs.paths import third_party_repo
+    root = third_party_repo(
+        "Time-MoE-pinned",
+        expected_commit=SOURCE_REVISION,
+        env_var="GBDS_TIMEMOE_SOURCE",
+    )
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     from time_moe.models.modeling_time_moe import TimeMoeForPrediction
