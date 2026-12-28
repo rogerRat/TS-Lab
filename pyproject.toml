@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 where = ["src", "."]
 include = ["adapters*", "assets*", "evaluate*", "gradient*",
            "hub*", "gbds*", "runtime*", "tsl*", "visualize*",
-           "baselines*", "configs", "scripts*"]
+           "methods*", "baselines*", "configs", "scripts*"]
 exclude = ["*.tests*", "*.__pycache__*"]
 
 [tool.pytest.ini_options]

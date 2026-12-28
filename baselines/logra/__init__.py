@@ -1,3 +1,2 @@
-from .algorithms import cholesky_factor, damped_relatif_scores, empirical_fisher, whiten_gradients
-from .contract import CONTRACT
-__all__ = ["CONTRACT", "cholesky_factor", "damped_relatif_scores", "empirical_fisher", "whiten_gradients"]
+"""Compatibility shim forwarding to `methods.logra`."""
+from methods.logra import *  # noqa: F401,F403

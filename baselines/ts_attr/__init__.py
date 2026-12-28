@@ -1,3 +1,2 @@
-from .algorithms import FEATURES, attribute_rows, extract_attribute_features, round_robin_neighborhoods
-from .contract import CONTRACT
-__all__ = ["CONTRACT", "FEATURES", "attribute_rows", "extract_attribute_features", "round_robin_neighborhoods"]
+"""Compatibility shim forwarding to `methods.ts_attr`."""
+from methods.ts_attr import *  # noqa: F401,F403

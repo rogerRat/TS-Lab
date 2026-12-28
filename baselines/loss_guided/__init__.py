@@ -1,3 +1,2 @@
-from .algorithms import middle_rows
-from .contract import CONTRACT
-__all__ = ["CONTRACT", "middle_rows"]
+"""Compatibility shim forwarding to `methods.loss_guided`."""
+from methods.loss_guided import *  # noqa: F401,F403

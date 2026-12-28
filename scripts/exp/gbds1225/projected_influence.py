@@ -22,7 +22,7 @@ MOIRAI = "gbds1225-rq1-1/moirai-projected-influence-v1"
 DAMPINGS = (1e-4, 1e-3, 1e-2)
 
 
-from baselines.logra.algorithms import (
+from methods.logra.algorithms import (
     cholesky_factor as factor,
     damped_relatif_scores,
     empirical_fisher,

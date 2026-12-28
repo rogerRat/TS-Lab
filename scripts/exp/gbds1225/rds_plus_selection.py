@@ -20,7 +20,7 @@ PILOT = "gbds1225-t3/chronos-rds-plus-small-v1"
 MOIRAI = "gbds1225-rq1-1/moirai-rds-plus-selection-v1"
 
 
-from baselines.rds_plus.algorithms import extract_rds_features as features, moirai_hidden
+from methods.rds_plus.algorithms import extract_rds_features as features, moirai_hidden
 
 
 def query_features(adapter, pool, batch):

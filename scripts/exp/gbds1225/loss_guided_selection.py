@@ -17,7 +17,7 @@ PILOT = "gbds1225-t3/chronos-loss-guided-small-v1"
 MOIRAI = "gbds1225-rq1-1/moirai-loss-guided-selection-v1"
 
 
-from baselines.loss_guided.algorithms import middle_rows
+from methods.loss_guided.algorithms import middle_rows
 
 
 def main():

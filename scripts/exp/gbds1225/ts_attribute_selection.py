@@ -13,7 +13,7 @@ from scripts.tools.exp_runtime.run import complete, stage, write_json
 
 BATCH = "gbds1225-rq1-1/chronos-ts-attr-selection-v1"
 PILOT = "gbds1225-t3/chronos-ts-attr-small-v1"
-from baselines.ts_attr.algorithms import (
+from methods.ts_attr.algorithms import (
     FEATURES,
     attribute_rows,
     extract_attribute_features as features,

@@ -7,7 +7,7 @@ import torch
 from torch import nn
 
 from preflight import BATCH as DATA, PROJECT, configuration, destination, save_indices, source_data
-from baselines.lp_mirror.algorithms import LP_MIRROR_REVISION, lp_mirror_scores, official_lp_mirror_classes
+from methods.lp_mirror.algorithms import LP_MIRROR_REVISION, lp_mirror_scores, official_lp_mirror_classes
 from configs.logger import configure_logger, format_duration
 from scripts.tools.exp_runtime.formal import read_task
 from scripts.tools.exp_runtime.run import complete, stage, write_json
