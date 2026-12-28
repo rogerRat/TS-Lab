@@ -17,23 +17,33 @@
 | [gbds1225-t1/moirai-history-grid-v2](exp/gbds1225-t1/moirai-history-grid-v2/results.md) | Moirai T1 修正后历史试跑 | 2026-12-25 23:59:24 | 已完成 | 8/8 通过，正式参数待冻结 |
 | [gbds1225-rq1-1/chronos-sgd-warmup-smoke-v1](exp/gbds1225-rq1-1/chronos-sgd-warmup-smoke-v1/results.md) | Chronos-2 SGD 热身冒烟 | 2026-12-26 00:00:09 | 已完成 | 2 步，0/1/2 检查点 |
 | [gbds1225-rq1-1/chronos-sgd-warmup-v1](exp/gbds1225-rq1-1/chronos-sgd-warmup-v1/results.md) | Chronos-2 独立纯 SGD 热身 | 2026-12-26 00:00:35 | 已完成 | 6,000 步，ckpt-0/100/500/4000/6000 均已保存 |
-| [gbds1225-rq1-1/chronos-gradient-cache-v1](exp/gbds1225-rq1-1/chronos-gradient-cache-v1/results.md) | 新 SGD 梯度缓存 | 2026-12-26 00:05:53 | 已完成 | ckpt-0/100/500 各完成 350 候选分片与 32 项历史、测试缓存 |
+| [gbds1225-rq1-1/chronos-gradient-cache-v1](exp/gbds1225-rq1-1/chronos-gradient-cache-v1/results.md) | 新 SGD 梯度缓存 | 2026-12-26 00:05:53 | 已完成 | 已完成 1/1 个队列单元 |
 | [gbds1225-rq1-1/chronos-random-train-v1](exp/gbds1225-rq1-1/chronos-random-train-v1/results.md) | RQ1.1 随机对照三种子 | 2026-12-26 00:06:42 | 已完成 | 每个种子完成 32 项双域评测 |
 | [gbds1225-rq3-4/chronos-random-nonoverlap-train-v1](exp/gbds1225-rq3-4/chronos-random-nonoverlap-train-v1/results.md) | RQ3.4 整窗去重随机对照 | 2026-12-26 00:06:42 | 已完成 | 每个种子完成 32 项双域评测 |
-| [gbds1225-queue/chronos-followups-v1](exp/gbds1225-queue/chronos-followups-v1/results.md) | 统一依赖队列 | 2026-12-26 00:16:55 | 运行中 | 已完成 838/1580 个单元，当前失败 0 个 |
-| [gbds1225-rq1-1/chronos-full-reft-v1](exp/gbds1225-rq1-1/chronos-full-reft-v1/results.md) | 全池与安全历史基线 | 2026-12-26 00:16:57 | 部分完成 | 已完成 96/99 个队列单元 |
-| [gbds1225-rq1-2/chronos-union-random-v1](exp/gbds1225-rq1-2/chronos-union-random-v1/results.md) | 自然混合随机基线 | 待启动 | 部分完成 | 已完成 92/96 个队列单元 |
+| [gbds1225-queue/chronos-followups-v1](exp/gbds1225-queue/chronos-followups-v1/results.md) | 统一依赖队列 | 2026-12-26 00:16:55 | 已完成 | 1,581/1,581 完成，0 失败，12 月 27 日 12:23 CST 正常退出 |
+| [gbds1225-rq1-1/chronos-full-reft-v1](exp/gbds1225-rq1-1/chronos-full-reft-v1/results.md) | 全池与安全历史基线 | 2026-12-26 00:16:57 | 已完成 | 已完成 99/99 个队列单元 |
+| [gbds1225-rq1-2/chronos-union-random-v1](exp/gbds1225-rq1-2/chronos-union-random-v1/results.md) | 自然混合随机基线 | 待启动 | 已完成 | 已完成 96/96 个队列单元 |
 | [gbds1225-rq1-3/chronos-exposure-reft-v1](exp/gbds1225-rq1-3/chronos-exposure-reft-v1/results.md) | 匹配本地曝光的 refT | 待启动 | 已完成 | 已完成 32/32 个队列单元 |
 | [gbds1225-rq1-2/chronos-let-score-v1](exp/gbds1225-rq1-2/chronos-let-score-v1/results.md) | LETS 与 Linear 选集打分 | 待启动 | 已完成 | 已完成 1/1 个队列单元 |
-| [gbds1225-rq1-2/chronos-let-training-v1](exp/gbds1225-rq1-2/chronos-let-training-v1/results.md) | LETS/Linear 纯外部与自然混合 | 待启动 | 部分完成 | 已完成 495/576 个队列单元 |
-| [gbds1225-rq2-1/chronos-point500-curves-v1](exp/gbds1225-rq2-1/chronos-point500-curves-v1/results.md) | 原地效用、十分位与低分剔除 | 2026-12-26 00:16:57 | 部分完成 | 已完成 3/483 个队列单元 |
+| [gbds1225-rq1-2/chronos-let-training-v1](exp/gbds1225-rq1-2/chronos-let-training-v1/results.md) | LETS/Linear 纯外部与自然混合 | 待启动 | 已完成 | 已完成 576/576 个队列单元 |
+| [gbds1225-rq2-1/chronos-point500-curves-v1](exp/gbds1225-rq2-1/chronos-point500-curves-v1/results.md) | 原地效用、十分位与低分剔除 | 2026-12-26 00:16:57 | 已完成 | 已完成 483/483 个队列单元 |
 | [gbds1225-rq2-3/chronos-point0-score-v1](exp/gbds1225-rq2-3/chronos-point0-score-v1/results.md) | 初始检查点梯度与排序 | 待启动 | 已完成 | 已完成 1/1 个队列单元 |
-| [gbds1225-rq2-3/chronos-point500-cross-v1](exp/gbds1225-rq2-3/chronos-point500-cross-v1/results.md) | 检查点起点 2×2 的补充格 | 待启动 | 部分完成 | 已完成 3/163 个队列单元 |
-| [gbds1225-rq3-4/chronos-let-overlap-v1](exp/gbds1225-rq3-4/chronos-let-overlap-v1/results.md) | 整窗去重与轨迹配额 | 待启动 | 部分完成 | 已完成 114/128 个队列单元 |
+| [gbds1225-rq2-3/chronos-point500-cross-v1](exp/gbds1225-rq2-3/chronos-point500-cross-v1/results.md) | 检查点起点 2×2 的补充格 | 待启动 | 已完成 | 已完成 163/163 个队列单元 |
+| [gbds1225-rq3-4/chronos-let-overlap-v1](exp/gbds1225-rq3-4/chronos-let-overlap-v1/results.md) | 整窗去重与轨迹配额 | 待启动 | 已完成 | 已完成 128/128 个队列单元 |
 | [gbds1225-queue/chronos-cell-smoke-v1](exp/gbds1225-queue/chronos-cell-smoke-v1/results.md) | 逐步评测及检查点冒烟 | 2026-12-26 00:17:06 | 已完成 | 两个观测点、ckpt-1.pt 与完成标记均已写入。此批次用于验证执行入口。 |
 | [gbds1225-alignment/chronos-score-report-v1](exp/gbds1225-alignment/chronos-score-report-v1/results.md) | 新版对齐得分 | 2026-12-26 | 已回填 | 32 项分布与参考窗数相关性，收益用 26 项三种子配对初报 |
 | [gbds1225-rq3-1/chronos-window-alignment-v1](exp/gbds1225-rq3-1/chronos-window-alignment-v1/results.md) | 新版对齐得分 | 2026-12-26 | 已完成 | 同任务单窗余弦 32/32 |
-| [gbds1225-alignment/chronos-score-report-final-v1](exp/gbds1225-alignment/chronos-score-report-final-v1/results.md) | 新版对齐得分 | 2026-12-26 | 已排队 | 三种子完整配对和十分位逐步效用 |
+| [gbds1225-alignment/chronos-score-report-final-v1](exp/gbds1225-alignment/chronos-score-report-final-v1/results.md) | 新版对齐得分 | 2026-12-26 | 已完成 | 32 项三种子配对，1344 条逐步效用相关性 |
+| [gbds1225-rq2-1/chronos-bot-half-filter-v1](exp/gbds1225-rq2-1/chronos-bot-half-filter-v1/results.md) | RQ2.1 Q2.1-6 上半区过滤 | 2026-12-28 01:57:11 | 运行中 | 32 份选集已完成，训练 8/64，活跃 4 槽。汇总依赖 64 个完成标记。 |
+| [gbds1225-check1/chronos-metadata-v1](exp/gbds1225-check1/chronos-metadata-v1/results.md) | T4 数据分组、细粗领域和外部池频率 | 2026-12-28 01:59:59 | 映射已冻结 | 32 项任务分为 17 个独立数据集，细领域 76/420 对。外部池 35 个子集，领域未知 7,877 窗。 |
+| [gbds1225-check1/chronos-main-table-statistics-v1](exp/gbds1225-check1/chronos-main-table-statistics-v1/results.md) | QC1-4/QC1-5 三种子配对统计 | 2026-12-28 02:00:02 | 已完成阶段统计 | 17 个独立分组，32 项等权及 28 项敏感性比较。分组 Max-Cos 对随机测试 MASE +0.49%、WQL +1.25%，两项 Holm p=1。见 summary.csv。 |
+| [gbds1225-rq3-1/chronos-reference-stability-v1](exp/gbds1225-rq3-1/chronos-reference-stability-v1/results.md) | Q3.1-3/4 信噪比与参考分半 | 2026-12-28 02:01:30 | 描述性结果完成，重排已入队 | 896 行 SNR、64 行分半与历史/测试均值方向。ckpt-500 历史中位 SNR 0.00536（单窗）→ 0.43661（128 窗块），分半余弦中位 0.86526。 |
+| [gbds1225-queue/chronos-post-filter-v1](exp/gbds1225-queue/chronos-post-filter-v1/results.md) | P0 后统一依赖队列 | 2026-12-28 02:03:11 | 已启动，等待 P0 | 队列注册矩阵、分半重排、32 个 wrong-ref、32 个早停、长热身两点梯度与八项微调。 |
+| [gbds1225-rq2-1/chronos-wrong-ref-v1](exp/gbds1225-rq2-1/chronos-wrong-ref-v1/results.md) | Q2.1 错领域参考 Top-1% | 2026-12-28 02:06:28 | 参考映射完成，训练已入队 | 32 个不同领域 donor 与选集路径已核对，训练尚无结果。 |
+| [gbds1225-rq3-1/chronos-aggregation-matrix-v1](exp/gbds1225-rq3-1/chronos-aggregation-matrix-v1/results.md) | Q3.1-1/2 多级聚合余弦矩阵 | 待启动 | 已入队 | 07/31 两任务冒烟通过。完整矩阵尚无数据。 |
+| [gbds1225-rq1-3/chronos-reft-early-stop-v1](exp/gbds1225-rq1-3/chronos-reft-early-stop-v1/results.md) | Q1.3-1 历史验证早停 | 待启动 | 已入队 | 32 项时间切分检查通过，尚无训练结果。 |
+| [gbds1225-rq1-2/chronos-long-warmup-score-v1](exp/gbds1225-rq1-2/chronos-long-warmup-score-v1/results.md) | Q1.2-4 长热身梯度与打分 | 待启动 | 已入队 | 已验证 4,000/6,000 步 SGD 权重存在。梯度和选集待生成。 |
+| [gbds1225-rq1-2/chronos-long-warmup-training-v1](exp/gbds1225-rq1-2/chronos-long-warmup-training-v1/results.md) | Q1.2-4 长热身 8 任务微调 | 待启动 | 已入队 | 等待长热身选集，暂无训练结果。 |
 
 逻辑顺序为 Check-1 数据与投影 → Check-2 梯度诊断 → RQ1.1 有效性基线 → RQ3.4 滑窗对照。
 双模型正式主表待新 SGD 热身、正式梯度缓存、双模型补充审计、T1 参数冻结、T3 与 T4 元数据和分组。RQ2 与 RQ3 的 LETS 格暂无训练结果。
@@ -289,3 +299,31 @@
 | 批次 | 工作 | 状态 | 实际指标 | 结果文件路径 |
 | :--- | :--- | :---: | :--- | :--- |
 | `less-lora-v0-dynamic/rq10` | RQ10 朴素在线动态梯度选择（8 变体 × 32 任务 × 3 种子，双节点评测） | 运行中（tmux rq10） | 暂无正式结果 | [实际结果](exp/less-lora-v0-dynamic/rq10/results.md) / `outputs/less-lora-v0-dynamic/` |
+
+
+## GBDS1225 补充队列
+
+| 批次 | 对应问题 | 状态 | 产物 |
+| --- | --- | --- | --- |
+| [gbds1225-rq2-1/chronos-standard-matched-controls-v1](exp/gbds1225-rq2-1/chronos-standard-matched-controls-v1/results.md) | Q2.1-6 标准起点补足 D10 和 point500 Top | 已入队，等待 P0 | `outputs/gbds1225/gbds1225-rq2-1/chronos-standard-matched-controls-v1` |
+| [gbds1225-rq2-2/chronos-one-step-v1](exp/gbds1225-rq2-2/chronos-one-step-v1/results.md) | Q2.2 同权重单步拆分与漂移 | 已入队，单步公式冒烟通过 | `outputs/gbds1225/gbds1225-rq2-2/chronos-one-step-v1` |
+| [gbds1225-rq3/chronos-temporal-reference-score-v1](exp/gbds1225-rq3/chronos-temporal-reference-score-v1/results.md) | Q3.2/Q3.3 历史及奇偶折梯度重放 | 已入队，32 项索引校验通过 | `outputs/gbds1225/gbds1225-rq3/chronos-temporal-reference-score-v1` |
+| [gbds1225-rq3-2/chronos-reference-density-v1](exp/gbds1225-rq3-2/chronos-reference-density-v1/results.md) | Q3.2 历史三段与密度微调 | 已入队 | `outputs/gbds1225/gbds1225-rq3-2/chronos-reference-density-v1` |
+| [gbds1225-rq3-3/chronos-fold-training-v1](exp/gbds1225-rq3-3/chronos-fold-training-v1/results.md) | Q3.3 六个选集的固定预算训练 | 已入队 | `outputs/gbds1225/gbds1225-rq3-3/chronos-fold-training-v1` |
+| [gbds1225-rq3-3/chronos-fold-contrast-v1](exp/gbds1225-rq3-3/chronos-fold-contrast-v1/results.md) | Q3.3 奇偶折同折、跨折与随机评估 | 已入队 | `outputs/gbds1225/gbds1225-rq3-3/chronos-fold-contrast-v1` |
+| [gbds1225-queue/chronos-mechanism-report-v1](exp/gbds1225-queue/chronos-mechanism-report-v1/results.md) | P2 统一对照汇总 | 已入队 | `outputs/gbds1225/gbds1225-queue/chronos-mechanism-report-v1` |
+| [gbds1225-t1/moirai-history-1000-v1](exp/gbds1225-t1/moirai-history-1000-v1/results.md) | T1 Moirai 历史 1,000 步稳定性复核 | 20 个训练单元已入队，等待 Chronos | `outputs/gbds1225/gbds1225-t1/moirai-history-1000-v1` |
+| [gbds1225-queue/moirai-t1-validation-v1](exp/gbds1225-queue/moirai-t1-validation-v1/results.md) | Moirai 历史确认依赖队列 | 队列已启动，等待前置 | `outputs/gbds1225/gbds1225-queue/moirai-t1-validation-v1` |
+| [gbds1225-rq1-1/chronos-metadata-selection-v1](exp/gbds1225-rq1-1/chronos-metadata-selection-v1/results.md) | P3 元数据与四库均衡选集 | 选集完成 | `outputs/gbds1225/gbds1225-rq1-1/chronos-metadata-selection-v1` |
+| [gbds1225-rq1-1/chronos-metadata-training-v1](exp/gbds1225-rq1-1/chronos-metadata-training-v1/results.md) | P3 元数据与四库均衡训练 | 已入队，等待主线前置 | `outputs/gbds1225/gbds1225-rq1-1/chronos-metadata-training-v1` |
+| [gbds1225-rq1-2/chronos-rr-cos-score-v1](exp/gbds1225-rq1-2/chronos-rr-cos-score-v1/results.md) | P3 RR-Cos 两点余弦打分 | 已入队，选择冒烟通过 | `outputs/gbds1225/gbds1225-rq1-2/chronos-rr-cos-score-v1` |
+| [gbds1225-rq1-2/chronos-rr-cos-training-v1](exp/gbds1225-rq1-2/chronos-rr-cos-training-v1/results.md) | P3 RR-Cos 的 slct 与 union | 已入队 | `outputs/gbds1225/gbds1225-rq1-2/chronos-rr-cos-training-v1` |
+| [gbds1225-queue/chronos-main-table-extension-v1](exp/gbds1225-queue/chronos-main-table-extension-v1/results.md) | P3 元数据和 RR-Cos 依赖队列 | 队列已启动，等待前置 | `outputs/gbds1225/gbds1225-queue/chronos-main-table-extension-v1` |
+| [gbds1225-t3/chronos-projected-influence-small-v1](exp/gbds1225-t3/chronos-projected-influence-small-v1/results.md) | T3 相对影响函数 20k 小池 | 已入队，闭式逆矩阵对照通过 | `outputs/gbds1225/gbds1225-t3/chronos-projected-influence-small-v1` |
+| [gbds1225-rq1-1/chronos-selection-features-v1](exp/gbds1225-rq1-1/chronos-selection-features-v1/results.md) | Q1.1-8 现有选集特征初审 | 已完成阶段统计 | `outputs/gbds1225/gbds1225-rq1-1/chronos-selection-features-v1` |
+| [gbds1225-t3/chronos-loss-guided-small-v1](exp/gbds1225-t3/chronos-loss-guided-small-v1/results.md) | T3 零样本原生损失区间 | 试验待队列 | `outputs/gbds1225/gbds1225-t3/chronos-loss-guided-small-v1` |
+| [gbds1225-t3/chronos-rds-plus-small-v1](exp/gbds1225-t3/chronos-rds-plus-small-v1/results.md) | T3 加权末层表示 | 试验待队列 | `outputs/gbds1225/gbds1225-t3/chronos-rds-plus-small-v1` |
+| [gbds1225-t3/chronos-ts-attr-small-v1](exp/gbds1225-t3/chronos-ts-attr-small-v1/results.md) | T3 时序属性邻域 | 试验待队列 | `outputs/gbds1225/gbds1225-t3/chronos-ts-attr-small-v1` |
+| [gbds1225-t3/chronos-lp-mirror-small-v1](exp/gbds1225-t3/chronos-lp-mirror-small-v1/results.md) | T3 线性代理损失差 | 试验待队列 | `outputs/gbds1225/gbds1225-t3/chronos-lp-mirror-small-v1` |
+| [gbds1225-queue/chronos-external-methods-v1](exp/gbds1225-queue/chronos-external-methods-v1/results.md) | P3 五项外部方法及终审 | 待 T3 确认 | `outputs/gbds1225/gbds1225-queue/chronos-external-methods-v1` |
+| [gbds1225-queue/moirai-main-table-core-v1](exp/gbds1225-queue/moirai-main-table-core-v1/results.md) | P4 Moirai 独立主表队列 | 队列等待前置 | `outputs/gbds1225/gbds1225-queue/moirai-main-table-core-v1` |
